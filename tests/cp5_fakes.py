@@ -26,13 +26,16 @@ class FakeGateway:
 
 
 class FakeSandbox:
-    def __init__(self, result=None):
+    def __init__(self, result=None, error=None):
         self.result = result or {"exit_code": 0, "timed_out": False, "stdout": "5050\n", "stderr": "",
                                  "oom_killed": False, "runtime": "runc", "seconds": 0.2}
+        self.error = error
         self.codes = []
 
     async def run(self, code):
         self.codes.append(code)
+        if self.error:
+            raise self.error
         return self.result
 
     async def probe(self):

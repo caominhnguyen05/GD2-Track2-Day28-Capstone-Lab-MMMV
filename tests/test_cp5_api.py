@@ -154,6 +154,17 @@ class ToolsAndOps(ApiCase):
         py = post("/tools/call", json={"tool": "run_python", "args": {"code": "print(1)"}}, headers=self.auth("viewer"))
         self.assertEqual(py.json()["result"]["stdout"], "5050\n")
 
+    def test_tools_call_run_python_validates_code_length(self):
+        post = self.client.post
+        for code in ("", "#" * 8001):
+            res = post("/tools/call", json={"tool": "run_python", "args": {"code": code}}, headers=self.auth("analyst"))
+            self.assertEqual(res.status_code, 422)
+        missing = post("/tools/call", json={"tool": "run_python", "args": {}}, headers=self.auth("analyst"))
+        self.assertEqual(missing.status_code, 422)
+        self.assertEqual(agent_api.STATE.sandbox.codes, [])
+        ok = post("/tools/call", json={"tool": "run_python", "args": {"code": "#" * 8000}}, headers=self.auth("analyst"))
+        self.assertEqual(ok.status_code, 200)
+
     def test_sandbox_probe(self):
         res = self.client.get("/sandbox/probe", headers=self.auth("viewer"))
         self.assertEqual(res.json(), {"kernel": "6.0-test", "runtime": "runc"})

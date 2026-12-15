@@ -175,6 +175,26 @@ class Extras(unittest.TestCase):
         self.assertIn("runtime", result)
         self.assertEqual(sandbox.codes, ["print(sum(range(101)))"])
 
+    def test_run_python_rejects_empty_or_too_long_code_without_calling_sandbox(self):
+        sandbox = FakeSandbox()
+        tools, _ = tools_for("analyst", FakeGateway(), sandbox=sandbox)
+        for code in ("", "#" * 8001):
+            result = asyncio.run(tools["run_python"].ainvoke({"code": code}))
+            self.assertTrue(result.startswith("LỖI"), result)
+            self.assertIn("8.000", result)
+        self.assertEqual(sandbox.codes, [])
+        ok = asyncio.run(tools["run_python"].ainvoke({"code": "#" * 8000}))
+        self.assertIn("runtime", ok)
+
+    def test_run_python_reports_sandbox_rejection_not_outage(self):
+        rejected = httpx.HTTPStatusError("422", request=httpx.Request("POST", "http://sandbox/run"),
+                                         response=httpx.Response(422))
+        tools, _ = tools_for("analyst", FakeGateway(), sandbox=FakeSandbox(error=rejected))
+        result = asyncio.run(tools["run_python"].ainvoke({"code": "print(1)"}))
+        self.assertTrue(result.startswith("LỖI"), result)
+        self.assertIn("422", result)
+        self.assertNotIn("không phản hồi", result)
+
     def test_research_unavailable_reports_error(self):
         tools, _ = tools_for("analyst", FakeGateway(), research=FakeResearch(error=httpx.ConnectError("down")))
         self.assertTrue(asyncio.run(tools["ask_research_agent"].ainvoke({"question": "trần?"})).startswith("LỖI"))
