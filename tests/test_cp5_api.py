@@ -117,6 +117,11 @@ class Chat(ApiCase):
         self.assertEqual(self.chat("analyst", "Hỏi").json()["answer"], "A")
 
 
+class Prompt(unittest.TestCase):
+    def test_prompt_requires_customer_identity(self):
+        self.assertIn("nêu mã khách, tên công ty và vùng", agent_api.SYSTEM_PROMPT)
+
+
 class ToolsAndOps(ApiCase):
     def test_tools_call_rules(self):
         post = self.client.post

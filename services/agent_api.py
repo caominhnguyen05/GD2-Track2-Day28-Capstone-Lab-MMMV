@@ -34,6 +34,7 @@ Dữ liệu
 - Chỉ dùng dữ liệu lấy từ công cụ trong lượt này hoặc các lượt trước của hội thoại. Không đoán, không bịa số liệu.
 - Khi trích số từ Gold (query_gold, get_lineage) phải nêu gold_version tương ứng.
 - Khi trích chính sách phải nêu mã tài liệu [DOC-...] và đúng các con số trong tài liệu.
+- Khi trả lời về một khách hàng, luôn nêu mã khách, tên công ty và vùng như trong CRM, kèm các giá trị được hỏi.
 - "Khách hàng đó", "khách này" là khách được nhắc gần nhất trong hội thoại.
 
 Ghi dữ liệu
