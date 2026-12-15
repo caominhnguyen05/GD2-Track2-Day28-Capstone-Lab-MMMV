@@ -13,17 +13,17 @@ from langchain_core.tools import StructuredTool
 from langgraph.types import interrupt
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
-from prometheus_client import Counter
 from pydantic import BaseModel, Field
 
 from auth import ROLES, signature
+from gateway_client import TOOL_DENIED
 
 GATEWAY_URL = "http://litellm:4000/mcp/"
 SERVERS = ("data", "knowledge", "actions")
 UNTRUSTED = {"search_documents", "get_document"}
 RESULT_LIMIT = 8000
 CACHE_SECONDS = 300
-DENIED = Counter("day28_agent_tool_denied", "Tool calls refused for the caller's role", ("tool", "role"))
+DENIED = TOOL_DENIED  # defined once in gateway_client (docs/AGENT-GATEWAY.md); redeclaring it clashes
 
 
 def short_name(name: str) -> str:

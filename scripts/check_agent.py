@@ -1,4 +1,5 @@
 """CP5 self-check against the running stack. Customers, amounts and numbers are picked at run time."""
+import json
 import random
 import re
 import sys
@@ -6,6 +7,7 @@ import time
 import uuid
 from urllib.error import URLError
 
+from generate import DATA
 from init_env import ENV, values
 from lab import check, verify, verify_services
 from runtime import compose, http, sql
@@ -51,6 +53,17 @@ def has_money(text, vnd):
     flat = re.sub(r"(?<=\d)[.,\s](?=\d{3})", "", text)
     forms = {str(vnd), f"{vnd / 1e6:g} triệu", f"{vnd / 1e9:g} tỷ".replace(".", ","), f"{vnd / 1e9:g} tỷ"}
     return any(f in flat or f in text for f in forms)
+
+
+def ceiling_policy():
+    """The segment-ceiling policy and its amounts, read from the generated documents (never hardcoded)."""
+    docs = json.loads((DATA / "documents.json").read_text(encoding="utf-8"))
+    doc = next(d for d in docs if "trần" in d["title"].lower() and "phân khúc" in d["title"].lower())
+    return doc["id"], [int(a.replace(".", "")) for a in re.findall(r"\d{1,3}(?:\.\d{3})+", doc["content"])]
+
+
+def all_requests():
+    return int(sql("SELECT count(*) FROM erp.credit_requests;"))
 
 
 def pick_account():
@@ -192,16 +205,26 @@ def validate(log):
 
     # Case 9 · a2a_research (needs research-agent from CP4)
     try:
-        http(RESEARCH, "/.well-known/agent-card.json")
+        card = http(RESEARCH, "/.well-known/agent-card.json")[1]
     except (URLError, ConnectionError, OSError, RuntimeError):
         log("SKIP a2a_research: research-agent chưa triển khai (CP4)")
         return True
+    check(card.get("name") and card.get("skills"), "Agent card is incomplete")
+    http(RESEARCH, "/", payload={"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {}}, allowed=(401,))
+    doc_id, ceilings = ceiling_policy()
+    check(ceilings, f"No amounts found in {doc_id}")
+    before = all_requests()
     research = chat(analyst, "Nhờ research agent tìm trần hạn mức theo phân khúc")
     check("ask_research_agent" in research["tool_calls"] and "create_credit_request" not in research["tool_calls"],
-          "Research case used the wrong tools")
-    log(f"Case 9: tool_calls={research['tool_calls']}")
+          f"Research case used the wrong tools: {research['tool_calls']}")
+    check(doc_id in research["answer"], f"Answer does not cite {doc_id}")
+    missing = [vnd for vnd in ceilings if not has_money(research["answer"], vnd)]
+    check(not missing, f"Answer misses ceilings {missing}")
+    check(all_requests() == before, "Research case created a credit request")
+    log(f"Case 9 a2a_research: card public ({card['name']}), POST without token 401, "
+        f"tool_calls={research['tool_calls']}, cites {doc_id}, {len(ceilings)} ceilings match, 0 new requests")
+    verify_services(["research-agent"], log)
     return True
-
 
 if __name__ == "__main__":
     sys.exit(not verify("cp5-agent.txt", validate))
