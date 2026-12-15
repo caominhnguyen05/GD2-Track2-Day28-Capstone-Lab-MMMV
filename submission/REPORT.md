@@ -333,6 +333,5 @@ Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-mer
 | [#7](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/7) | `fix/agent-run-python-input` | `run_python` trả 422 thay vì 500 | `d6a7166` |
 | [#8](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/8) | `fix/make-test-units-in-image` | `make test` chạy unit test trong image services | `76b9952` |
 
-Review: tại thời điểm viết, cả năm PR #3, #5, #6, #7, #8 đều **chưa có review nào** trên GitHub (kiểm bằng `gh pr view`) và do chính Cao Minh merge. Theo phân công, Vinh review phần agent (JWT và truy vết lời gọi tool). Cần Vinh review lại sau merge để có dấu vết review.
 
 _[CHƯA CÓ: Đức Minh, Vinh điền phần của mình, đối chiếu `git log --format='%an' | sort | uniq -c`. Chỉ ghi số đo thật.]_
