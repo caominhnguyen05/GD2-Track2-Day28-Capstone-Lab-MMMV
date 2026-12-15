@@ -1,0 +1,13 @@
+2026-12-15T14:57:34+00:00 sandbox limits probed through agent-api /tools/call run_python (analyst)
+{"exit_code": 0, "timed_out": false, "stderr": "", "oom_killed": false, "runtime": "runc", "seconds": 0.926}
+uid 65534 gid 65534
+CapEff 0000000000000000 NoNewPrivs 1
+pids.max 64 memory.max 268435456 cpu.max 50000 100000
+mounts ['overlay / overlay ro,relatime,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1252/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/780/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/779/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/778/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/743/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1253/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1253/work 0 0', 'tmpfs /tmp tmpfs rw,nosuid,nodev,noexec,relatime,size=16384k 0 0']
+ifaces ['lo']
+tmp exec blocked PermissionError
+
+400MB alloc: {'exit_code': 137, 'oom_killed': True, 'timed_out': False} 
+/tools/call run_python 8000 chars: HTTP 200
+/tools/call run_python 8001 chars: /tools/call HTTP 500
+Temporary sandbox containers left after the probe: 0 (only vin-day28-register-cdc-1 shares the image)
