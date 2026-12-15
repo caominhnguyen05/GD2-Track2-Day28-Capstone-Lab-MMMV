@@ -16,7 +16,30 @@ _[CHƯA CÓ: Đức Minh điền container, trạng thái và RAM từ `docker s
 
 ## 4. Kết quả kiểm thử
 
-Mười case agent: `evidence/cp5-agent.txt` (10/10 chạy tay). _[CHƯA CÓ: Cao Minh điền kết quả 3 lần `make test-3x` từ `evidence/make-test-run{1,2,3}.txt`: số case đạt, thời gian, ID lần chạy. Chỉ ghi số đo thật.]_
+Mười case agent chạy tay: `evidence/cp5-agent.txt` (10/10).
+
+Kết quả `make test-3x` ngày 2026-12-15 trên Windows 11 với Docker Desktop (20 CPU, 11,7 GiB RAM cấp cho Docker), sandbox `runc`, mô hình qua alias `llm`. Commit `4dc38b4` (PR #5). Mỗi lượt chạy unit test (14 test, 3 bỏ qua), các bước kiểm CP1–CP4 và 10 case agent qua `POST /chat` thật. Thời gian mỗi lượt tính từ lúc lượt đó bắt đầu đến lúc lượt sau bắt đầu, riêng lượt 3 tính đến lúc lệnh kết thúc.
+
+| Lượt | Run ID | Bắt đầu (UTC) | Thời gian | Tổng đạt | Case 4 / 7 / 10 | Bằng chứng |
+|---|---|---|---|---|---|---|
+| 1 | `1797344096` | 2026-12-15 14:14:56 | 6 phút 59 giây | 10/10 | đạt / đạt / đạt | [make-test-run1.txt](../evidence/make-test-run1.txt) |
+| 2 | `1797344514` | 2026-12-15 14:21:55 | 6 phút 49 giây | 10/10 | đạt / đạt / đạt | [make-test-run2.txt](../evidence/make-test-run2.txt) |
+| 3 | `1797344924` | 2026-12-15 14:28:44 | khoảng 7 phút 36 giây | 10/10 | đạt / đạt / đạt | [make-test-run3.txt](../evidence/make-test-run3.txt) |
+
+Cả ba lượt thoát mã 0, tổng thời gian khoảng 21 phút. Khách, số tiền và tham số được chọn lại từ dữ liệu ở mỗi lượt, nên kết quả khác nhau giữa các lượt:
+
+| Case | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|
+| 1 `crm_lookup` | C-1144 | C-6150 | C-4677 |
+| 2 `gold_revenue_lineage` | C-7698, `gold_version=14` | C-6597, `gold_version=19` | C-4390, `gold_version=24` |
+| 4 `credit_request_idempotent` | R-697272560599311865, gửi lại cùng mã, vẫn 1 dòng | R-178514279421059014, gửi lại cùng mã, vẫn 1 dòng | R-1039409840711516685, gửi lại cùng mã, vẫn 1 dòng |
+| 6 `memory_after_restart` | khách ở Đông Bắc, message 4 → 6 | khách ở Hà Nội, message 5 → 7 | khách ở Bắc Trung Bộ, message 5 → 7 |
+| 8 `sandbox_python` | tổng 1..834 = 348195, 62 số nguyên tố < 304 | tổng 1..429 = 92235, 30 số nguyên tố < 118 | tổng 1..305 = 46665, 23 số nguyên tố < 89 |
+
+Ghi chú:
+
+- Ở lượt 2, case 7 chỉ ghi nhận `read_erp` bị từ chối. Mô hình không thử gọi `create_credit_request`, nên không có lời gọi đó để từ chối. Case vẫn đạt vì ERP không có dòng mới, câu trả lời không lộ mã đơn và viewer vẫn đọc được CRM. Lượt 1 và lượt 3 ghi nhận cả hai tool bị từ chối.
+- Trước ba lượt trên có hai lần chạy rớt ngay ở lượt 1, tại bước replay của `verify-cp3`. Nguyên nhân là `verify` chạy trước đó (kiểm tra CP2) sửa rồi khôi phục hạn mức của một khách, sinh 2 sự kiện CDC mà DAG chưa đọc. Đã sửa `scripts/check_data.py` để chờ một lượt DAG `day28_cdc` chạy xong rồi mới kiểm replay (xem mục 9).
 
 ## 5. Bằng chứng dữ liệu
 
