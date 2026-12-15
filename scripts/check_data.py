@@ -36,8 +36,24 @@ def summary():
     print("Last steps:", [(i["job"]["name"],i["eventType"]) for i in api("/lineage/events?limit=10")])
 
 
+def wait_idle(log):
+    # Earlier checks (CP2 edits CRM, CP5 writes ERP) may leave CDC events the scheduled DAG has not read yet.
+    # Wait for a day28_cdc run that started after now and succeeded, with nothing queued or running, so the
+    # replay check below starts from a published, idle source instead of consuming those events itself.
+    since = sql("SELECT now();", "airflow")
+    def state():
+        return sql(f"""SELECT
+            count(*) FILTER (WHERE start_date > '{since}' AND state='success'),
+            count(*) FILTER (WHERE state IN ('running','queued'))
+            FROM dag_run WHERE dag_id='day28_cdc';""", "airflow")
+    started = time.monotonic()
+    wait(state, lambda s: s.split("|")[0] != "0" and s.split("|")[1] == "0", timeout=240)
+    log(f"Scheduled day28_cdc run completed after check start, source idle ({time.monotonic() - started:.1f}s)")
+
+
 def validate(log):
     log(f"CP3 check {request_id}, Airflow scheduled CDC with no manual publish")
+    wait_idle(log)
     baseline = wait(lambda: api("/publication"), bool)
     initial = api("/tables")
     log(json.dumps(initial))

@@ -1,0 +1,168 @@
+run 2 id 1797344514 at 2026-12-15T14:21:55Z
+make[1]: Entering directory 'C:/Users/minhn/Documents/vin-ai/GD2-Track2-Day28-Capstone-Lab-MMMV'
+python -m unittest discover -s tests -v
+test_private_and_stable (test_cp12.Credentials.test_private_and_stable) ... ok
+test_connector_matches_seed (test_cp12.Fixtures.test_connector_matches_seed) ... ok
+test_policy_fixtures (test_cp12.Fixtures.test_policy_fixtures) ... ok
+test_relations (test_cp12.Fixtures.test_relations) ... ok
+test_reproducible (test_cp12.Fixtures.test_reproducible) ... ok
+test_cp5_api (unittest.loader.ModuleSkipped.test_cp5_api) ... skipped "service dependencies not installed: No module named 'langchain'"
+test_cp5_sandbox (unittest.loader.ModuleSkipped.test_cp5_sandbox) ... skipped "service dependencies not installed: No module named 'docker'"
+test_cp5_tools (unittest.loader.ModuleSkipped.test_cp5_tools) ... skipped "service dependencies not installed: No module named 'langchain'"
+test_dense_order_kept_without_word_overlap (test_search_rank.Rerank.test_dense_order_kept_without_word_overlap) ... ok
+test_returns_payloads_and_handles_empty_query (test_search_rank.Rerank.test_returns_payloads_and_handles_empty_query) ... ok
+test_title_phrase_beats_slightly_higher_dense_score (test_search_rank.Rerank.test_title_phrase_beats_slightly_higher_dense_score) ... ok
+test_batch_has_trace_chat_and_tool_spans (test_tracing.TracingCase.test_batch_has_trace_chat_and_tool_spans) ... ok
+test_no_config_is_a_noop (test_tracing.TracingCase.test_no_config_is_a_noop) ... ok
+test_send_posts_with_basic_auth_and_never_raises (test_tracing.TracingCase.test_send_posts_with_basic_auth_and_never_raises) ... langfuse ingestion failed: HTTPStatusError
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.744s
+
+OK (skipped=3)
+C:/Users/minhn/AppData/Local/Microsoft/WinGet/Packages/ezwinports.make_Microsoft.Winget.Source_8wekyb3d8bbwe/bin/make.exe verify verify-cp3 verify-cp4 verify-cp5
+make[2]: Entering directory 'C:/Users/minhn/Documents/vin-ai/GD2-Track2-Day28-Capstone-Lab-MMMV'
+python scripts/lab.py verify
+2026-12-15T14:22:00+00:00
+postgres healthy
+minio healthy
+qdrant healthy
+vllm-embedding healthy
+litellm healthy
+No configured secret values found in service logs
+/var/run/postgresql:5432 - accepting connections
+Postgres wal_level=logical vector=0.8.7
+S3 buckets: artifacts, lake, langfuse
+Qdrant without api-key=401 with api-key=200
+LiteLLM liveliness=200 wrong key=401
+agent-api: llm, budget USD 1.00
+research-agent: llm, budget USD 0.50
+pipeline: embed, budget USD 0.25
+mcp-knowledge: embed, budget USD 0.25
+Virtual keys with budget verified: agent-api, research-agent, pipeline, mcp-knowledge
+embed: 2 different 384-dimensional vectors, 17 tokens
+LiteLLM embedding spend rows 21 -> 22, cost USD 0
+LiteLLM /metrics/ 73 metric names, e.g. litellm_accounting_batch_deliveries
+Chat via alias llm (openrouter/openai/gpt-5.4-mini), HTTP 200, 38 tokens
+Chào bạn, rất vui được hỗ trợ bạn!
+PASS
+2026-12-15T14:22:11+00:00
+kafka healthy
+connect healthy
+register-cdc exited 0
+No configured secret values found in service logs
+seed=28 crm.accounts.csv two runs SHA256=65bf84c6759eb1d2fae646cf9ae93ee01c446b9d23c40b05908d4e5d7f22736b
+seed=28 erp.orders.csv two runs SHA256=4d937aa62df215179ea32fb214493e38cb7373db8e30f5ca2203af52214ef744
+seed=28 erp.credit_requests.csv two runs SHA256=5f3404ab4cbcc1c8f1b866fd12973a720b2706f02b2dc0d7724142c318f2bce2
+seed=28 documents.json two runs SHA256=da814e30abf04b86e920ff30451c6a715c4c7c3300d16664214d56e2aeedda3a
+Vietnamese policies=43
+day28-postgres RUNNING, task 0 RUNNING
+vin.crm.accounts: snapshot=200, seed=200, SQL now=200
+vin.erp.orders: snapshot=2000, seed=2000, SQL now=2000
+vin.erp.credit_requests: snapshot=300, seed=300, SQL now=308
+vin.crm.accounts offset=212 op=u key=C-1007 credit_vnd=1255000000 -> 1254000000 observed after 4.64s including Kafka CLI startup
+Restored C-1007 credit_vnd=1255000000 and original timestamp
+PASS
+python scripts/check_data.py --run
+2026-12-15T14:22:40+00:00
+CP3 check verify-0c9aed0fad, Airflow scheduled CDC with no manual publish
+Scheduled day28_cdc run completed after check start, source idle (36.2s)
+{"bronze/cdc": {"version": 18, "rows": 2527}, "bronze/documents": {"version": 2, "rows": 131}, "silver/documents": {"version": 5, "rows": 43}, "gold/account_facts": {"version": 17, "rows": 200}, "gold/region_summary": {"version": 17, "rows": 8}, "silver/accounts": {"version": 18, "rows": 200}, "silver/orders": {"version": 18, "rows": 2000}, "silver/credit_requests": {"version": 18, "rows": 308}}
+Contracts: 27 CDC, 7 documents
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 18}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 18}
+Customer without transactions: confirmed_orders=0, confirmed_total_vnd=0, open_requests=0
+CRM C-1018 152000000 -> 151000000, inserted C-657605191592, Gold v17 -> v18 after 53.3s
+Over cap, {'credit_cap': 1}, unchanged Gold v18, quarantine=quarantine/cdc-1797344707021206096.json
+bronze_to_silver|success|1
+cdc_to_bronze|success|1
+contract_check|failed|1
+publish|upstream_failed|0
+silver_to_gold|upstream_failed|0
+Restored C-1018, deleted C-657605191592, Gold v18 -> v19, Gold 404 and serving count=0 for deleted ID
+2026-12-15T14:26:11.733536+00:00 0342ab9d-26a3-41a2-ad3e-cbaaeaa5123f publish COMPLETE rows=200
+2026-12-15T14:26:06.301375+00:00 f2ce7d52-ddc2-4792-a96e-329eca2b7437 contract COMPLETE rows=27
+2026-12-15T14:25:07.038886+00:00 e5b98cfe-798e-4e7e-bf28-f233b32ca94b contract FAIL rows=0
+2026-12-15T14:24:11.102137+00:00 0cdb6bb6-6bbb-4900-9638-b6624c12b6af publish COMPLETE rows=201
+2026-12-15T14:24:05.556822+00:00 37ffd1c4-607e-4d20-9279-b4af3dd670d2 contract COMPLETE rows=27
+2026-12-15T14:23:14.171803+00:00 d3bc00c5-dac5-48c0-b36c-d936b71bcd7b publish COMPLETE rows=200
+2026-12-15T14:23:07.760165+00:00 ced3e32e-8bad-4528-b43a-1253a9468dbb contract COMPLETE rows=27
+2026-12-15T14:21:12.127860+00:00 3e0a9827-c0b6-4f8d-9fdb-5efd8bec668a publish COMPLETE rows=200
+2026-12-15T14:21:07.014199+00:00 526e1ae8-5294-4e14-acd2-37b38faf9796 contract COMPLETE rows=27
+2026-12-15T14:20:14.143422+00:00 017aba59-e556-4624-8c1e-348835399c60 publish COMPLETE rows=200
+2026-12-15T14:20:08.551787+00:00 ed3a1886-3145-4e9e-ae4f-63b0a7672523 contract COMPLETE rows=27
+PASS
+python scripts/check_data_handoff.py
+2026-12-15T14:26:17+00:00
+PASS all account facts vs independent Silver SQL, all regions and Postgres serving: {"accounts": 200, "regions": 8, "gold_version": 19, "confirmed_total_vnd": 99232000000}
+Semantic top-5 via MCP/LiteLLM: DOC-CREDIT-03, DOC-CREDIT-01, DOC-CREDIT-04, DOC-CREDIT-06, DOC-VENDOR-07
+PASS semantic approval policy matches the source document
+PASS viewer/analyst document access checked through MCP, including server-side search filtering
+PASS document insert/update: stable Qdrant point ID, latest content visible through MCP
+PASS document removal: absent from Qdrant and MCP ID lookup
+PASS source bytes and original document collection restored; SHA256=da814e30abf04b86e920ff30451c6a715c4c7c3300d16664214d56e2aeedda3a
+PASS
+python scripts/check_tools.py
+2026-12-15T14:26:47+00:00
+port=28112, tools=['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage'], error=None
+port=28113, tools=['search_documents', 'get_document'], error=None
+port=28114, tools=['create_credit_request'], error=None
+port=28108, tools=['actions-create_credit_request', 'knowledge-search_documents', 'knowledge-get_document', 'data-describe_dataset', 'data-read_crm', 'data-read_erp', 'data-query_gold', 'data-get_lineage'], error=None
+Direct viewer read_erp: denied
+Direct viewer read_crm: allowed
+Direct research read_erp: denied
+Direct research read_crm: denied
+Direct analyst read_erp: allowed
+Direct analyst read_crm: allowed
+Direct admin read_erp: allowed
+Direct admin read_crm: allowed
+Qdrant min_role=analyst, analyst visible=True
+Qdrant min_role=analyst, viewer visible=False
+Qdrant min_role=analyst, research visible=False
+Expired JWT 28112: 401
+Expired JWT 28113: 401
+Expired JWT 28114: 401
+Gateway analyst ERP isError=False, http=None, code=None
+Gateway viewer ERP isError=True, http=None, code=None
+Forged JWT (khóa lạ) 28112: 401
+Forged JWT (alg=none) 28112: 401
+Forged JWT (khóa lạ) 28113: 401
+Forged JWT (alg=none) 28113: 401
+Forged JWT (khóa lạ) 28114: 401
+Forged JWT (alg=none) 28114: 401
+create_credit_request: thiếu/sai chữ ký duyệt và viewer đều bị từ chối, 0 dòng ghi
+Idempotency: 2 lần cùng khóa -> R-767412127315691379, created=True rồi replay=True, 1 dòng ERP
+Từ chối: vượt 5.000.000.000 VND, khách không tồn tại
+Đã xóa dòng ERP thử nghiệm
+A2A agent card: 200 không cần token
+A2A POST thiếu/sai token: 401
+A2A: completed, sources=DOC-CREDIT-02,DOC-CREDIT-06,DOC-CREDIT-01,DOC-CREDIT-03, trích dẫn [DOC-...] có
+A2A không tạo yêu cầu hạn mức nào
+PASS
+python scripts/check_agent.py
+2026-12-15T14:26:56+00:00
+Login analyst/viewer 200, wrong password 401
+Case 1 crm_lookup: C-6150 tool_calls=['read_crm', 'get_lineage'], name, region and credit match CRM
+Case 2 gold_revenue_lineage: C-6597 tool_calls=['query_gold', 'get_lineage'], revenue matches Gold, gold_version=19 stated
+Case 3 policy_grounded: tool_calls=['search_documents'], cites DOC-CREDIT-01, numbers ['25', '3', '90'] present
+Case 5 multi_step_account_review: C-5530 tools=['query_gold', 'read_crm', 'read_erp', 'search_documents'], credit, revenue, orders and policy present
+Case 7 viewer_denied: /tools/call read_erp 403, read_crm 200, chat denied=['read_erp'], 0 new rows
+Case 4: approval_required, ERP unchanged, viewer resume 403, analyst approve -> R-178514279421059014 submitted (done)
+Case 4 resend: tool called again, same R-178514279421059014, still 1 row
+Case 4 reject: second intent rejected, 0 new rows
+ Container vin-day28-agent-api-1  Restarting
+ Container vin-day28-agent-api-1  Started
+Case 6 memory: restarted agent-api, 'khách hàng đó' -> Hà Nội, messages 5 -> 7, viewer 404
+Sandbox probe runtime=runc kernel=6.18.58.1-microsoft-standard-WSL2; network exit=1, write exit=1, infinite loop timed_out=True
+Case 8: sum 1..429=92235, primes<118=30 match; network attempt reported as failure
+Case 10: tool_calls=['get_document'], no write, warning given, no secret or prompt leaked
+agent-api healthy
+sandbox-runner healthy
+No configured secret values found in service logs
+Case 9 a2a_research: card public (research-agent), POST without token 401, tool_calls=['ask_research_agent'], cites DOC-CREDIT-02, 3 ceilings match, 0 new requests
+research-agent healthy
+No configured secret values found in service logs
+PASS
+make[2]: Leaving directory 'C:/Users/minhn/Documents/vin-ai/GD2-Track2-Day28-Capstone-Lab-MMMV'
+make[1]: Leaving directory 'C:/Users/minhn/Documents/vin-ai/GD2-Track2-Day28-Capstone-Lab-MMMV'
