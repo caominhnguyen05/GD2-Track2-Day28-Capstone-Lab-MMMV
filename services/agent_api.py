@@ -9,13 +9,14 @@ from types import SimpleNamespace
 import uuid
 
 from fastapi import Depends, Header, HTTPException
+import httpx
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 from prometheus_client import Counter, Histogram
 from pydantic import BaseModel, Field
 
-from agent_tools import DENIED, Gateway, ResearchClient, SandboxClient, Turn, build_tools
+from agent_tools import DENIED, Gateway, ResearchClient, SandboxClient, Turn, build_tools, code_problem
 from auth import ROLES, WRITE, identity, issue
 from common import api
 import tracing
@@ -224,7 +225,13 @@ async def tools_call(body: ToolBody, user: dict = Depends(caller)):
     if tool == "create_credit_request":
         raise HTTPException(403, "Ghi ERP chỉ qua /chat và người duyệt")
     if tool == "run_python":
-        return {"tool": tool, "result": await STATE.sandbox.run(str(body.args.get("code", "")))}
+        code = body.args.get("code")
+        if problem := code_problem(code):
+            raise HTTPException(422, problem)
+        try:
+            return {"tool": tool, "result": await STATE.sandbox.run(code)}
+        except httpx.HTTPStatusError as error:
+            raise HTTPException(502, f"sandbox từ chối yêu cầu (HTTP {error.response.status_code})")
     if tool == "ask_research_agent":
         return {"tool": tool, "result": await STATE.research.ask(str(body.args.get("question", "")))}
     is_error, text = await STATE.gateway.call(entry["name"], body.args, user["token"])

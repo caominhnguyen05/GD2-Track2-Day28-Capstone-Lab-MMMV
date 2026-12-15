@@ -22,6 +22,7 @@ GATEWAY_URL = "http://litellm:4000/mcp/"
 SERVERS = ("data", "knowledge", "actions")
 UNTRUSTED = {"search_documents", "get_document"}
 RESULT_LIMIT = 8000
+CODE_LIMIT = 8000  # same bound as sandbox-runner's POST /run
 CACHE_SECONDS = 300
 DENIED = TOOL_DENIED  # defined once in gateway_client (docs/AGENT-GATEWAY.md); redeclaring it clashes
 
@@ -199,14 +200,26 @@ def credit_tool(full_name: str, user: dict, jwt: str, thread_key: str, deps, tur
     return StructuredTool(name=tool, description=CREDIT_DOC, args_schema=CreditArgs, coroutine=call)
 
 
+def code_problem(code) -> str | None:
+    """Why sandbox-runner would refuse this code, checked before calling it; None when the code is acceptable."""
+    if not isinstance(code, str) or not 1 <= len(code) <= CODE_LIMIT:
+        size = f"{len(code) if isinstance(code, str) else 0:,}".replace(",", ".")
+        return f"mã Python phải dài từ 1 đến 8.000 ký tự (hiện {size} ký tự)."
+    return None
+
+
 def python_tool(user: dict, deps, turn: Turn) -> StructuredTool:
     tool, role = "run_python", user["role"]
 
     async def call(code: str):
         if role not in ROLES[tool]:
             return deny(tool, role, turn)
+        if problem := code_problem(code):
+            return "LỖI: " + problem
         try:
             result = await deps.sandbox.run(code)
+        except httpx.HTTPStatusError as error:
+            return f"LỖI: sandbox từ chối yêu cầu (HTTP {error.response.status_code})."
         except Exception as error:
             return f"LỖI: sandbox không phản hồi ({type(error).__name__})."
         turn.called.append(tool)
