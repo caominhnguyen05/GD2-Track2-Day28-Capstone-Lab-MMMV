@@ -14,6 +14,10 @@ from init_env import ENV, LLM, values
 from runtime import compose, http, manifest, seed, sql, token_hash, virtual_keys
 from storage import buckets
 
+# Windows consoles and pipes default to cp1252/cp1258; the checks print Vietnamese.
+for stream in (sys.stdout, sys.stderr):
+    stream.reconfigure(encoding="utf-8")
+
 
 def check(ok, message):
     if not ok:
