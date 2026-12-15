@@ -267,6 +267,26 @@ services:
       SANDBOX_TOKEN: ${SANDBOX_TOKEN}
       SANDBOX_IMAGE: python:3.11-slim
 
+  agent-api:
+    <<: *service
+    command: [agent_api:app]
+    ports: ["127.0.0.1:28101:8000"]
+    networks: [core-net, agents-net, sandbox-net]
+    mem_limit: 512m
+    depends_on:
+      postgres: {condition: service_healthy}
+      litellm: {condition: service_healthy}
+      sandbox-runner: {condition: service_healthy}
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      AGENT_LLM_KEY: ${AGENT_LLM_KEY}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+      APPROVAL_SECRET: ${APPROVAL_SECRET}
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN}
+      A2A_TOKEN: ${A2A_TOKEN}
+
 networks:
   core-net:
   agents-net:
