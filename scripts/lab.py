@@ -14,6 +14,10 @@ from init_env import ENV, LLM, values
 from runtime import compose, http, manifest, seed, sql, token_hash, virtual_keys
 from storage import buckets
 
+# Windows consoles and pipes default to cp1252/cp1258; the checks print Vietnamese.
+for stream in (sys.stdout, sys.stderr):
+    stream.reconfigure(encoding="utf-8")
+
 
 def check(ok, message):
     if not ok:
@@ -50,7 +54,10 @@ def up():
     compose("wait", "register-cdc")
     for _ in range(60):
         if connector_running() and {"vin." + t for t in TABLES} <= topics():
-            print("CP1 and CP2 services ready. Run make verify.")
+            # CP3-CP5 services share one image (pipeline builds it); --wait fails loudly if any is unhealthy.
+            compose("up", "-d", "--build", "--wait", "--wait-timeout", "420", "pipeline", "airflow", "scheduler",
+                    "mcp-data", "mcp-knowledge", "mcp-actions", "sandbox-runner", "research-agent", "agent-api")
+            print("CP1-CP5 services ready. Run make test. Observability (CP6): make obs.")
             return
         time.sleep(2)
     raise RuntimeError("CDC connector or snapshot topics not ready")

@@ -1,6 +1,6 @@
 PYTHON := $(shell command -v python3.11 || command -v python3)
 export PYTHONDONTWRITEBYTECODE := 1
-.PHONY: up models init data status stop verify verify-cp1 verify-cp2 verify-cp3 verify-cp4 test-data test
+.PHONY: up models init data status stop verify verify-cp1 verify-cp2 verify-cp3 verify-cp4 verify-cp5 verify-cp6 obs test-data test test-3x
 up: init models data
 	$(PYTHON) scripts/lab.py up
 models:
@@ -22,6 +22,16 @@ test-data:
 	$(PYTHON) scripts/check_data_units.py
 verify-cp4:
 	$(PYTHON) scripts/check_tools.py
+verify-cp5:
+	$(PYTHON) scripts/check_agent.py
+obs:
+	docker compose --profile observability up -d --wait --wait-timeout 300 clickhouse redis langfuse-worker langfuse-web prometheus grafana
+verify-cp6:
+	$(PYTHON) scripts/check_obs.py
 test:
 	$(PYTHON) -m unittest discover -s tests -v
-	$(MAKE) verify
+	$(MAKE) verify verify-cp3 verify-cp4 verify-cp5
+# Ba lần liên tiếp; mỗi lần một file evidence có ID lần chạy và thời điểm. Dừng ở lần rớt đầu tiên.
+test-3x: SHELL := /bin/bash
+test-3x:
+	for i in 1 2 3; do { echo "run $$i id $$(date +%s) at $$(date -u +%FT%TZ)"; $(MAKE) test; } 2>&1 | tee evidence/make-test-run$$i.txt; test $${PIPESTATUS[0]} -eq 0 || exit 1; done

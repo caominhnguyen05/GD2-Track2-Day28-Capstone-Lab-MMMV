@@ -11,11 +11,11 @@
 | Xong | Chặng | Vai gợi ý | Người / PR | Điều kiện qua chặng | Bằng chứng trong `evidence/` |
 |---|---|---|---|---|---|
 | ☐ | [CP0](#cp0) | Cả nhóm | — | Máy, repo, phân công và khóa sẵn sàng | `TEAM.md` ở gốc repo |
-| ☐ | [CP1](#cp1) | Platform | — | Core sẵn sàng, chat được, vector 384 chiều | [cp1-core.txt](evidence/cp1-core.txt) |
+| ☑ | [CP1](#cp1) | Platform | Đức Minh · [PR #1](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/1) | Core sẵn sàng, chat được, vector 384 chiều | [cp1-core.txt](evidence/cp1-core.txt) |
 | ☑ | [CP2](#cp2) | Data | — | Seed lặp lại được, thay đổi CRM tới Kafka | [cp2-cdc.txt](evidence/cp2-cdc.txt) |
-| ☐ | [CP3](#cp3) | Data | — | Gold đúng, chặn dữ liệu lỗi, tìm được tài liệu | `cp3-lakehouse/` |
-| ☐ | [CP4](#cp4) | Gateway/Tools | — | 3 MCP, JWT hai lớp, A2A đúng quyền | `cp4-tools.txt` |
-| ☐ | [CP5](#cp5) | Agent | — | Duyệt trước khi ghi, nhớ sau restart, sandbox cách ly | `cp5-agent.txt` |
+| ☑ | [CP3](#cp3) | Data | Nhật Minh · [PR #2](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/2) | Gold đúng, chặn dữ liệu lỗi, tìm được tài liệu | [cp3-lakehouse.txt](evidence/cp3-lakehouse.txt), [data-handoff-live.txt](evidence/data-handoff-live.txt) |
+| ☑ | [CP4](#cp4) | Gateway/Tools | Vinh (đã vào `main`, không qua PR riêng) | 3 MCP, JWT hai lớp, A2A đúng quyền | `cp4-tools.txt` |
+| ☑ | [CP5](#cp5) | Agent | Cao Minh · [PR #3](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/3) | Duyệt trước khi ghi, nhớ sau restart, sandbox cách ly | `cp5-agent.txt` |
 | ☐ | [CP6](#cp6) | Observability | — | 10/10 target, ≥12 panel, trace và alert hoạt động | `cp6-observability/` |
 | ☐ | [CP7](#cp7) | Cả nhóm | — | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | `cp7-clean-run.txt`, `test-1.txt` đến `test-3.txt` |
 
@@ -99,12 +99,12 @@ Tham chiếu [pipeline](pseudocode/01-pipeline.md), [tài liệu và Qdrant](pse
 
 ### Thử trên dữ liệu lab và lưu kết quả trước/sau
 
-- [ ] **Cập nhật** — Sửa hợp lệ một hạn mức CRM. Sau khoảng 1–2 phút, `gold_version` tăng và `/facts/{id}`, bảng serving cùng phản ánh giá trị mới.
-- [ ] **Replay** — Giữ nguồn đứng yên, chạy Bronze thêm hai lần. Số dòng không tăng, `changed=false`, phiên bản Gold đã công bố giữ nguyên.
-- [ ] **Chặn lỗi** — Đưa một hạn mức vượt trần. Lưu 422, DAG đỏ tại `contract_check`, `silver_to_gold=upstream_failed`, báo cáo và quarantine. Xác nhận Gold và serving vẫn giữ dữ liệu tốt gần nhất.
-- [ ] **Phục hồi** — Sửa lại hạn mức hợp lệ. Xác nhận DAG xanh, Gold công bố lại, lineage có cả lần lỗi và lần thành công.
-- [ ] **Thêm và xóa** — Tạo khách thử không có đơn hay yêu cầu để tránh vướng FK. Chờ khách xuất hiện trong Gold, xóa ở nguồn rồi kiểm tra khách biến mất khỏi Silver, Gold và serving.
-- [ ] **Tài liệu** — Hỏi “Ai được phê duyệt hạn mức tín dụng?” và đối chiếu mã tài liệu. Sửa rồi gỡ một tài liệu thử, xác nhận Qdrant không trả bản cũ.
+- [x] **Cập nhật** — Sửa hợp lệ một hạn mức CRM. Sau khoảng 1–2 phút, `gold_version` tăng và `/facts/{id}`, bảng serving cùng phản ánh giá trị mới.
+- [x] **Replay** — Giữ nguồn đứng yên, chạy Bronze thêm hai lần. Số dòng không tăng, `changed=false`, phiên bản Gold đã công bố giữ nguyên.
+- [x] **Chặn lỗi** — Đưa một hạn mức vượt trần. Lưu 422, DAG đỏ tại `contract_check`, `silver_to_gold=upstream_failed`, báo cáo và quarantine. Xác nhận Gold và serving vẫn giữ dữ liệu tốt gần nhất.
+- [x] **Phục hồi** — Sửa lại hạn mức hợp lệ. Xác nhận DAG xanh, Gold công bố lại, lineage có cả lần lỗi và lần thành công.
+- [x] **Thêm và xóa** — Tạo khách thử không có đơn hay yêu cầu để tránh vướng FK. Chờ khách xuất hiện trong Gold, xóa ở nguồn rồi kiểm tra khách biến mất khỏi Silver, Gold và serving.
+- [x] **Tài liệu** — Hỏi “Ai được phê duyệt hạn mức tín dụng?” và đối chiếu mã tài liệu. Sửa rồi gỡ một tài liệu thử, xác nhận Qdrant không trả bản cũ.
 
 <a id="cp4"></a>
 ## CP4 · Gateway, công cụ và phân quyền
