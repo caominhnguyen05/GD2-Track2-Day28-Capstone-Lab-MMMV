@@ -58,7 +58,7 @@ Ghi chú:
 | Tìm kiếm ngữ nghĩa | truy vấn chính sách duyệt hạn mức trả `DOC-CREDIT-03` đầu tiên, qua MCP/LiteLLM `embed` | `evidence/data-handoff-live.txt` |
 | Lọc vai trò trong Qdrant | doc `min_role=analyst`: analyst thấy, viewer/research không | `evidence/cp4-data-review.txt` |
 | Sửa/xóa tài liệu | point ID ổn định, nội dung mới thấy qua MCP; xóa thì mất khỏi Qdrant và `get_document` | `evidence/data-handoff-live.txt` |
-| Test hồi quy | 13 test đạt trong image của nhóm | `evidence/data-handoff-tests.txt` |
+| Test hồi quy | 60 unit test đạt trong image của nhóm, 0 bỏ qua (gồm cả test CP1–CP5, chạy trong `make test`) | `evidence/data-handoff-tests.txt` |
 
 `confirmed_total_vnd` = tổng đơn `confirmed` và `paid`, mỗi đơn một lần (xem `docs/DATA-HANDOFF.md`).
 

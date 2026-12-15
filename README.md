@@ -13,7 +13,7 @@ make init
 # Điền LLM_API_KEY trong .llm.env trước khi thử chat thật
 make up           # CP1-CP5, tự build image dùng chung
 make status
-make test         # unit test + verify CP1-CP5 (10 case agent gọi LLM thật)
+make test         # unit test trong image services + verify CP1-CP5 (10 case agent gọi LLM thật)
 make obs          # CP6: ClickHouse, Redis, Langfuse, Prometheus, Grafana (cần thêm ~8 GiB RAM)
 make verify-cp6
 make test-3x      # CP7: ba lần make test, evidence/make-test-run{1,2,3}.txt
@@ -23,7 +23,7 @@ make test-3x      # CP7: ba lần make test, evidence/make-test-run{1,2,3}.txt
 - `.llm.env` chỉ được cấp cho LiteLLM. Mặc định dùng `LLM_MODEL=openai/gpt-5.4-mini` với khóa OpenAI. Với khóa OpenRouter, dùng `LLM_MODEL=openrouter/openai/gpt-5.4-mini`. Có thể thay bằng tên model khác theo cú pháp LiteLLM. Sau khi đổi, chạy lại `make up`.
 - `make verify-cp1` kiểm tra hạ tầng và gọi một lượt chat thật nếu có khóa. Khi khóa trống, các bước nội bộ vẫn chạy, CP1 báo `INCOMPLETE` và trả mã khác 0. Không đưa khóa vào Git, ảnh hoặc bản ghi nghiệm thu.
 - `make verify-cp2` đối chiếu checksum, snapshot và thử một cập nhật CRM trên dữ liệu lab. Hạn mức và timestamp được khôi phục sau phép thử. Hai sự kiện cập nhật vẫn nằm trong Kafka để giữ vết. Chạy lúc không có người khác đang sửa dữ liệu mẫu.
-- `make verify` chạy cả hai chặng. `make test` hiện chạy thêm các unit test cho CP1–CP2. Xem [kết quả CP1](evidence/cp1-core.txt) và [kết quả CP2](evidence/cp2-cdc.txt) của lần nghiệm thu gần nhất.
+- `make verify` chạy cả hai chặng. `make test` chạy trước toàn bộ unit test (`make test-data`) trong image `vin-day28-services:local`, vì host chỉ cần thư viện chuẩn của Python còn các test CP5 cần `langchain`, `docker`, `mcp`. Test nào bị bỏ qua thì `make test` báo rớt. Sau đó chạy `verify` đến `verify-cp5` từ host. Xem [kết quả CP1](evidence/cp1-core.txt) và [kết quả CP2](evidence/cp2-cdc.txt) của lần nghiệm thu gần nhất.
 
 | Dịch vụ | Cổng trên 127.0.0.1 | Kiểm tra |
 |---|---|---|

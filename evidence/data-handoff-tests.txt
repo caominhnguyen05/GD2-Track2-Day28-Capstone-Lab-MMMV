@@ -1,9 +1,64 @@
-2026-12-15T09:45:37+00:00
+2026-12-15T15:15:01+00:00
+/usr/local/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 test_private_and_stable (test_cp12.Credentials.test_private_and_stable) ... ok
 test_connector_matches_seed (test_cp12.Fixtures.test_connector_matches_seed) ... ok
 test_policy_fixtures (test_cp12.Fixtures.test_policy_fixtures) ... ok
 test_relations (test_cp12.Fixtures.test_relations) ... ok
 test_reproducible (test_cp12.Fixtures.test_reproducible) ... ok
+test_approval_then_viewer_403_then_analyst_approves (test_cp5_api.Chat.test_approval_then_viewer_403_then_analyst_approves) ... ok
+test_chat_reports_short_tool_calls (test_cp5_api.Chat.test_chat_reports_short_tool_calls) ... ok
+test_chat_while_approval_pending_is_409_and_keeps_request (test_cp5_api.Chat.test_chat_while_approval_pending_is_409_and_keeps_request) ... ok
+test_empty_answer_nudges_once (test_cp5_api.Chat.test_empty_answer_nudges_once) ... ok
+test_resume_without_pending_is_409 (test_cp5_api.Chat.test_resume_without_pending_is_409) ... ok
+test_threads_are_private (test_cp5_api.Chat.test_threads_are_private) ... ok
+test_viewer_denied_tools_listed (test_cp5_api.Chat.test_viewer_denied_tools_listed) ... ok
+test_login (test_cp5_api.Login.test_login) ... ok
+test_prompt_requires_customer_identity (test_cp5_api.Prompt.test_prompt_requires_customer_identity) ... ok
+test_prompt_requires_lineage_for_provenance_questions (test_cp5_api.Prompt.test_prompt_requires_lineage_for_provenance_questions) ... ok
+test_prompt_routes_research_requests_to_research_agent (test_cp5_api.Prompt.test_prompt_routes_research_requests_to_research_agent) ... ok
+test_metrics_exposes_names (test_cp5_api.ToolsAndOps.test_metrics_exposes_names) ... ok
+test_sandbox_probe (test_cp5_api.ToolsAndOps.test_sandbox_probe) ... ok
+test_tools_call_rules (test_cp5_api.ToolsAndOps.test_tools_call_rules) ... ok
+test_run_rejects_bad_token_and_size (test_cp5_sandbox.Api.test_run_rejects_bad_token_and_size) ... ok
+test_run_returns_result (test_cp5_sandbox.Api.test_run_returns_result) ... ok
+test_execute_ok (test_cp5_sandbox.Execute.test_execute_ok) ... ok
+test_output_truncated (test_cp5_sandbox.Execute.test_output_truncated) ... ok
+test_timeout_kills_and_removes (test_cp5_sandbox.Execute.test_timeout_kills_and_removes) ... ok
+test_options_are_hardened (test_cp5_sandbox.Options.test_options_are_hardened) ... ok
+test_runtime_prefers_runsc (test_cp5_sandbox.Options.test_runtime_prefers_runsc) ... ok
+test_approval_flow_writes_once_with_signature (test_cp5_tools.Approval.test_approval_flow_writes_once_with_signature) ... ok
+test_idempotency_key_stable (test_cp5_tools.Approval.test_idempotency_key_stable) ... ok
+test_invalid_credit_args_do_not_interrupt (test_cp5_tools.Approval.test_invalid_credit_args_do_not_interrupt) ... ok
+test_rejection_writes_nothing (test_cp5_tools.Approval.test_rejection_writes_nothing) ... ok
+test_viewer_cannot_request_credit_or_research (test_cp5_tools.Approval.test_viewer_cannot_request_credit_or_research) ... ok
+test_research_answer_passed_through (test_cp5_tools.Extras.test_research_answer_passed_through) ... ok
+test_research_unavailable_reports_error (test_cp5_tools.Extras.test_research_unavailable_reports_error) ... ok
+test_run_python_returns_sandbox_result (test_cp5_tools.Extras.test_run_python_returns_sandbox_result) ... ok
+test_allowed_tool_calls_gateway_with_full_name (test_cp5_tools.McpTools.test_allowed_tool_calls_gateway_with_full_name) ... ok
+test_call_truncates_long_results (test_cp5_tools.McpTools.test_call_truncates_long_results) ... ok
+test_documents_wrapped_as_untrusted (test_cp5_tools.McpTools.test_documents_wrapped_as_untrusted) ... ok
+test_empty_search_with_category_retries_without_it (test_cp5_tools.McpTools.test_empty_search_with_category_retries_without_it) ... ok
+test_forbidden_from_mcp_counts_as_denied (test_cp5_tools.McpTools.test_forbidden_from_mcp_counts_as_denied) ... ok
+test_gateway_headers_forward_user_jwt (test_cp5_tools.McpTools.test_gateway_headers_forward_user_jwt) ... ok
+test_short_name (test_cp5_tools.McpTools.test_short_name) ... ok
+test_viewer_gets_stub_for_read_erp (test_cp5_tools.McpTools.test_viewer_gets_stub_for_read_erp) ... ok
+test_dense_order_kept_without_word_overlap (test_search_rank.Rerank.test_dense_order_kept_without_word_overlap) ... ok
+test_returns_payloads_and_handles_empty_query (test_search_rank.Rerank.test_returns_payloads_and_handles_empty_query) ... ok
+test_title_phrase_beats_slightly_higher_dense_score (test_search_rank.Rerank.test_title_phrase_beats_slightly_higher_dense_score) ... ok
+test_checksum_ignores_documents (test_seed_checksum.SeedChecksum.test_checksum_ignores_documents) ... ok
+test_current_checksum_keeps_data (test_seed_checksum.SeedChecksum.test_current_checksum_keeps_data) ... Seed already loaded. Preserving CRM/ERP changes.
+ok
+test_different_seed_or_data_is_rejected (test_seed_checksum.SeedChecksum.test_different_seed_or_data_is_rejected) ... ok
+test_legacy_lf_and_crlf_checksums_are_upgraded (test_seed_checksum.SeedChecksum.test_legacy_lf_and_crlf_checksums_are_upgraded) ... Seed checksum upgraded to the CSV-only format.
+Seed already loaded. Preserving CRM/ERP changes.
+Seed checksum upgraded to the CSV-only format.
+Seed already loaded. Preserving CRM/ERP changes.
+ok
+test_batch_has_trace_chat_and_tool_spans (test_tracing.TracingCase.test_batch_has_trace_chat_and_tool_spans) ... ok
+test_no_config_is_a_noop (test_tracing.TracingCase.test_no_config_is_a_noop) ... ok
+test_send_posts_with_basic_auth_and_never_raises (test_tracing.TracingCase.test_send_posts_with_basic_auth_and_never_raises) ... langfuse ingestion failed: HTTPStatusError
+ok
 test_out_of_order_embeddings_are_aligned_by_index (test_pipeline.EmbeddingRegression.test_out_of_order_embeddings_are_aligned_by_index) ... ok
 test_contract_rejects_nulls_and_blocks_previous_validation (test_pipeline.PipelineRegression.test_contract_rejects_nulls_and_blocks_previous_validation) ... ok
 test_document_removal_sends_stale_point_to_qdrant_delete (test_pipeline.PipelineRegression.test_document_removal_sends_stale_point_to_qdrant_delete) ... ok
@@ -14,7 +69,8 @@ test_lineage_identifies_datasets_versions_and_facet_metadata (test_pipeline.Pipe
 test_reverting_document_revision_does_not_duplicate_bronze (test_pipeline.PipelineRegression.test_reverting_document_revision_does_not_duplicate_bronze) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 1.818s
+Ran 60 tests in 3.234s
 
 OK
+skipped=0
 PASS

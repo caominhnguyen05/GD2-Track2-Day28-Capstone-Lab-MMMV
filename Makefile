@@ -28,8 +28,8 @@ obs:
 	docker compose --profile observability up -d --wait --wait-timeout 300 clickhouse redis langfuse-worker langfuse-web prometheus grafana
 verify-cp6:
 	$(PYTHON) scripts/check_obs.py
-test:
-	$(PYTHON) -m unittest discover -s tests -v
+# Unit test chạy trong image services (host chỉ có thư viện chuẩn), rồi bộ test chấp nhận chạy từ host.
+test: test-data
 	$(MAKE) verify verify-cp3 verify-cp4 verify-cp5
 # Ba lần liên tiếp; mỗi lần một file evidence có ID lần chạy và thời điểm. Dừng ở lần rớt đầu tiên.
 test-3x: SHELL := /bin/bash
