@@ -1,4 +1,4 @@
-2026-12-15T09:14:31+00:00
+2026-12-15T14:33:48+00:00
 port=28112, tools=['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage'], error=None
 port=28113, tools=['search_documents', 'get_document'], error=None
 port=28114, tools=['create_credit_request'], error=None
@@ -19,4 +19,18 @@ Expired JWT 28113: 401
 Expired JWT 28114: 401
 Gateway analyst ERP isError=False, http=None, code=None
 Gateway viewer ERP isError=True, http=None, code=None
+Forged JWT (khóa lạ) 28112: 401
+Forged JWT (alg=none) 28112: 401
+Forged JWT (khóa lạ) 28113: 401
+Forged JWT (alg=none) 28113: 401
+Forged JWT (khóa lạ) 28114: 401
+Forged JWT (alg=none) 28114: 401
+create_credit_request: thiếu/sai chữ ký duyệt và viewer đều bị từ chối, 0 dòng ghi
+Idempotency: 2 lần cùng khóa -> R-767412127315691379, created=True rồi replay=True, 1 dòng ERP
+Từ chối: vượt 5.000.000.000 VND, khách không tồn tại
+Đã xóa dòng ERP thử nghiệm
+A2A agent card: 200 không cần token
+A2A POST thiếu/sai token: 401
+A2A: completed, sources=DOC-CREDIT-02,DOC-CREDIT-06,DOC-CREDIT-01,DOC-CREDIT-03, trích dẫn [DOC-...] có
+A2A không tạo yêu cầu hạn mức nào
 PASS

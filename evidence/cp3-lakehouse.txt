@@ -1,25 +1,28 @@
-2026-12-15T11:56:52+00:00
-CP3 check verify-eaefb5d30b, Airflow scheduled CDC with no manual publish
-{"bronze/cdc": {"version": 6, "rows": 2509}, "bronze/documents": {"version": 4, "rows": 219}, "silver/documents": {"version": 10, "rows": 43}, "gold/account_facts": {"version": 4, "rows": 200}, "gold/region_summary": {"version": 4, "rows": 8}, "silver/accounts": {"version": 5, "rows": 200}, "silver/orders": {"version": 5, "rows": 2000}, "silver/credit_requests": {"version": 5, "rows": 300}}
+2026-12-15T14:29:37+00:00
+CP3 check verify-eadd203df3, Airflow scheduled CDC with no manual publish
+Scheduled day28_cdc run completed after check start, source idle (38.8s)
+{"bronze/cdc": {"version": 24, "rows": 2537}, "bronze/documents": {"version": 4, "rows": 219}, "silver/documents": {"version": 10, "rows": 43}, "gold/account_facts": {"version": 22, "rows": 200}, "gold/region_summary": {"version": 22, "rows": 8}, "silver/accounts": {"version": 24, "rows": 200}, "silver/orders": {"version": 24, "rows": 2000}, "silver/credit_requests": {"version": 24, "rows": 309}}
 Contracts: 27 CDC, 7 documents
-Replay: {'changed': False, 'rows': 0, 'bronze_version': 6}
-Replay: {'changed': False, 'rows': 0, 'bronze_version': 6}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 24}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 24}
 Customer without transactions: confirmed_orders=0, confirmed_total_vnd=0, open_requests=0
-CRM C-1018 152000000 -> 151000000, inserted C-730197026831, Gold v4 -> v5 after 16.4s
-Over cap, {'credit_cap': 1}, unchanged Gold v5, quarantine=quarantine/cdc-1797335882735044575.json
+CRM C-1018 152000000 -> 151000000, inserted C-671009615852, Gold v22 -> v23 after 53.4s
+Over cap, {'credit_cap': 1}, unchanged Gold v23, quarantine=quarantine/cdc-1797345127367766649.json
 bronze_to_silver|success|1
 cdc_to_bronze|success|1
 contract_check|failed|1
 publish|upstream_failed|0
 silver_to_gold|upstream_failed|0
-Restored C-1018, deleted C-730197026831, Gold v5 -> v6, Gold 404 and serving count=0 for deleted ID
-2026-12-15T11:59:05.436276+00:00 73bdf259-a93d-480b-a6f0-eb004618f47f publish COMPLETE rows=200
-2026-12-15T11:59:03.175631+00:00 d9467ef5-9d2c-4ddc-a3df-ece515f029dd contract COMPLETE rows=27
-2026-12-15T11:58:02.749268+00:00 9c54451d-912f-4bab-8e7e-2bbb72381a4f contract FAIL rows=0
-2026-12-15T11:57:08.755698+00:00 3c503ea2-0d86-49ab-be78-fd57e00b0000 publish COMPLETE rows=201
-2026-12-15T11:57:04.875395+00:00 7243d0fc-0aa7-4dda-b94b-28d871777b76 contract COMPLETE rows=27
-2026-12-15T11:56:05.061828+00:00 8d5f69ae-68fc-4d97-80be-f6bbec12cf33 publish COMPLETE rows=200
-2026-12-15T11:56:02.886193+00:00 9e461f75-4a50-43f1-a5fc-d8fd4bbfca0f contract COMPLETE rows=27
-2026-12-15T11:55:08.696017+00:00 79f2a0a2-de17-44cf-b201-d233f3afd1f6 publish COMPLETE rows=200
-2026-12-15T11:55:04.663070+00:00 2f2efe18-e3fd-4cdb-b9d9-b88744eee2b7 contract COMPLETE rows=27
+Restored C-1018, deleted C-671009615852, Gold v23 -> v24, Gold 404 and serving count=0 for deleted ID
+2026-12-15T14:33:13.953049+00:00 4f759245-a858-4895-89ca-faf108fa4afd publish COMPLETE rows=200
+2026-12-15T14:33:08.785707+00:00 2fadf1e4-5b7f-4a43-80ec-542360363542 contract COMPLETE rows=27
+2026-12-15T14:32:07.385095+00:00 55009abf-5ed4-480c-8997-f01cb1cc994a contract FAIL rows=0
+2026-12-15T14:31:12.331095+00:00 d28ba449-d7f1-4f64-bd92-fcc24f260cbb publish COMPLETE rows=201
+2026-12-15T14:31:07.139247+00:00 fbc345ed-d8b0-4877-84a3-80552be8ca85 contract COMPLETE rows=27
+2026-12-15T14:30:15.647909+00:00 66b17e03-a78c-4c48-b8f9-e8b8dce449e0 publish COMPLETE rows=200
+2026-12-15T14:30:09.851438+00:00 4cb2300f-e027-4f69-9c05-b6a3827b3f0f contract COMPLETE rows=27
+2026-12-15T14:28:14.349067+00:00 dfff8dc0-bdcc-4e3c-b195-96fd8ef8f731 publish COMPLETE rows=200
+2026-12-15T14:28:08.558846+00:00 a66185d5-e00e-4907-9208-0e1ed11b28ee contract COMPLETE rows=27
+2026-12-15T14:27:12.395373+00:00 ad24b147-8d0a-4a65-b1ec-0a7592f0c627 publish COMPLETE rows=200
+2026-12-15T14:27:06.646596+00:00 90c20206-b0ea-4716-b854-c29816838796 contract COMPLETE rows=27
 PASS

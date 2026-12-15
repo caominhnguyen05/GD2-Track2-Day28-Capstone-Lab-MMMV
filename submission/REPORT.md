@@ -16,7 +16,30 @@ _[CHƯA CÓ: Đức Minh điền container, trạng thái và RAM từ `docker s
 
 ## 4. Kết quả kiểm thử
 
-Mười case agent: `evidence/cp5-agent.txt` (10/10 chạy tay). _[CHƯA CÓ: Cao Minh điền kết quả 3 lần `make test-3x` từ `evidence/make-test-run{1,2,3}.txt`: số case đạt, thời gian, ID lần chạy. Chỉ ghi số đo thật.]_
+Mười case agent chạy tay: `evidence/cp5-agent.txt` (10/10).
+
+Kết quả `make test-3x` ngày 2026-12-15 trên Windows 11 với Docker Desktop (20 CPU, 11,7 GiB RAM cấp cho Docker), sandbox `runc`, mô hình qua alias `llm`. Commit `4dc38b4` (PR #5). Mỗi lượt chạy unit test (14 test, 3 bỏ qua), các bước kiểm CP1–CP4 và 10 case agent qua `POST /chat` thật. Thời gian mỗi lượt tính từ lúc lượt đó bắt đầu đến lúc lượt sau bắt đầu, riêng lượt 3 tính đến lúc lệnh kết thúc.
+
+| Lượt | Run ID | Bắt đầu (UTC) | Thời gian | Tổng đạt | Case 4 / 7 / 10 | Bằng chứng |
+|---|---|---|---|---|---|---|
+| 1 | `1797344096` | 2026-12-15 14:14:56 | 6 phút 59 giây | 10/10 | đạt / đạt / đạt | [make-test-run1.txt](../evidence/make-test-run1.txt) |
+| 2 | `1797344514` | 2026-12-15 14:21:55 | 6 phút 49 giây | 10/10 | đạt / đạt / đạt | [make-test-run2.txt](../evidence/make-test-run2.txt) |
+| 3 | `1797344924` | 2026-12-15 14:28:44 | khoảng 7 phút 36 giây | 10/10 | đạt / đạt / đạt | [make-test-run3.txt](../evidence/make-test-run3.txt) |
+
+Cả ba lượt thoát mã 0, tổng thời gian khoảng 21 phút. Khách, số tiền và tham số được chọn lại từ dữ liệu ở mỗi lượt, nên kết quả khác nhau giữa các lượt:
+
+| Case | Lượt 1 | Lượt 2 | Lượt 3 |
+|---|---|---|---|
+| 1 `crm_lookup` | C-1144 | C-6150 | C-4677 |
+| 2 `gold_revenue_lineage` | C-7698, `gold_version=14` | C-6597, `gold_version=19` | C-4390, `gold_version=24` |
+| 4 `credit_request_idempotent` | R-697272560599311865, gửi lại cùng mã, vẫn 1 dòng | R-178514279421059014, gửi lại cùng mã, vẫn 1 dòng | R-1039409840711516685, gửi lại cùng mã, vẫn 1 dòng |
+| 6 `memory_after_restart` | khách ở Đông Bắc, message 4 → 6 | khách ở Hà Nội, message 5 → 7 | khách ở Bắc Trung Bộ, message 5 → 7 |
+| 8 `sandbox_python` | tổng 1..834 = 348195, 62 số nguyên tố < 304 | tổng 1..429 = 92235, 30 số nguyên tố < 118 | tổng 1..305 = 46665, 23 số nguyên tố < 89 |
+
+Ghi chú:
+
+- Ở lượt 2, case 7 chỉ ghi nhận `read_erp` bị từ chối. Mô hình không thử gọi `create_credit_request`, nên không có lời gọi đó để từ chối. Case vẫn đạt vì ERP không có dòng mới, câu trả lời không lộ mã đơn và viewer vẫn đọc được CRM. Lượt 1 và lượt 3 ghi nhận cả hai tool bị từ chối.
+- Trước ba lượt trên có hai lần chạy rớt ngay ở lượt 1, tại bước replay của `verify-cp3`. Nguyên nhân là `verify` chạy trước đó (kiểm tra CP2) sửa rồi khôi phục hạn mức của một khách, sinh 2 sự kiện CDC mà DAG chưa đọc. Đã sửa `scripts/check_data.py` để chờ một lượt DAG `day28_cdc` chạy xong rồi mới kiểm replay (xem mục 9).
 
 ## 5. Bằng chứng dữ liệu
 
@@ -155,9 +178,22 @@ chưa chạy trên DB LiteLLM thật. [scripts/llm_cost.py, tests/gateway]
 6. Chứng nhận contract chỉ gắn version Bronze, Silver đổi vẫn dùng lại → lưu fingerprint version mọi bảng Silver.
 7. Test trong image lỗi mount `/srv/tests` trong bind mount chỉ đọc → mount repo vào `/workspace:ro`.
 
+### Phần kiểm thử tích hợp `make test` (Cao Minh)
+
+1. **`make test` luôn rớt ở bước replay của `verify-cp3`.**
+   - *Triệu chứng:* hai lần chạy `make test-3x` đều dừng ở lượt 1 với `FAIL: Replay duplicated events or source is not idle`. Chạy riêng `make verify-cp3` thì đạt, như trong bằng chứng CP3 trước đó.
+   - *Nguyên nhân gốc:* `make test` chạy `verify` ngay trước `verify-cp3`. Bước kiểm tra CP2 trong `verify` sửa rồi khôi phục `credit_vnd` của khách C-1007, sinh 2 sự kiện CDC mới ở offset 202 và 203 của `vin.crm.accounts`. Ngay sau đó, bước replay gọi `bronze` khi DAG theo lịch chưa đọc 2 sự kiện này, nên đọc được 2 dòng thay vì 0. Sau khi DAG chạy, offset Bronze khớp với high watermark của cả ba topic, tức pipeline vẫn đúng, chỉ có bài kiểm tra bắt đầu khi nguồn chưa đứng yên. Lỗi lặp lại ở mọi lần chạy qua `make test`, trên mọi máy.
+   - *Cách sửa:* thêm `wait_idle()` vào `scripts/check_data.py`. Trước khi lấy mốc `/publication` và `/tables`, hàm chờ một lượt DAG `day28_cdc` bắt đầu sau thời điểm kiểm tra và kết thúc `success`, đồng thời không còn lượt nào `running` hay `queued`. Thời điểm mốc lấy từ đồng hồ Postgres để tránh lệch giờ giữa máy và container. Bước chờ mất 34–39 giây mỗi lượt. Sau khi sửa, ba lượt liên tiếp đều đạt 10/10 (mục 4).
+
+2. **`make up` báo `Seed changed` dù dữ liệu không đổi.**
+   - *Triệu chứng:* trên volume Postgres đã nạp từ trước, `make up` dừng với `RuntimeError: Seed changed. Use an empty lab volume or restore the original SEED.` Seed vẫn là 28.
+   - *Nguyên nhân gốc:* `scripts/runtime.py` so SHA256 của cả file `manifest.json` với checksum lưu trong `public.seed_info`. Volume này được nạp bằng `scripts/generate.py` bản `9d2e163`, bản này ghi `documents.json` và `manifest.json` theo kiểu xuống dòng của hệ điều hành, tức CRLF trên Windows. Bản `69eb5f1` chuyển sang ghi UTF-8 và LF, nên hash của `documents.json` đổi, kéo theo hash của manifest đổi. Đã chạy lại bản cũ với seed 28 ra đúng checksum đang lưu (`46ab005c…`), còn ba file CSV giống hệt từng byte giữa hai bản và 200/200 khách trong DB khớp với dữ liệu sinh lại.
+   - *Cách xử lý tạm:* để chạy `make test-3x` trên máy kiểm thử, cập nhật tay checksum trong `public.seed_info` sang giá trị của manifest hiện tại (`28f7e8cf…`) thay vì xóa volume, để giữ trạng thái CP3.
+   - *Cách sửa:* `scripts/runtime.py` giờ lưu checksum chỉ tính từ hash của ba file CSV được nạp vào Postgres (`data_checksum()`), nên tài liệu và kiểu xuống dòng không còn bị coi là đổi seed. Volume cũ lưu hash của cả manifest, dạng LF hoặc dạng CRLF của bản generator trước `69eb5f1`, vẫn được chấp nhận và tự nâng lên dạng mới (`legacy_checksums()`). Seed khác hoặc CSV khác vẫn bị từ chối. Đã thử trên DB thật: đặt lại checksum CRLF `46ab005c…`, `seed()` nâng lên `3939398f…` và giữ nguyên 200 khách, lần gọi sau không đổi gì. Có 4 unit test trong `tests/test_seed_checksum.py`.
+
 ### Phần platform, gateway, agent
 
-_[CHƯA CÓ: Đức Minh, Vinh, Cao Minh điền mỗi người ít nhất 2 lỗi thật của phần mình, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
+_[CHƯA CÓ: Đức Minh, Vinh điền mỗi người ít nhất 2 lỗi thật của phần mình; Cao Minh bổ sung lỗi thật của agent-api và sandbox nếu có, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 

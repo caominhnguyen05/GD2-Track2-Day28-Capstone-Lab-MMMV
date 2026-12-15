@@ -26,13 +26,34 @@ def manifest():
     return json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
 
 
+def data_checksum(meta):
+    # Only the CSV files are loaded into Postgres. Documents and line endings must not count as a seed change.
+    return hashlib.sha256("".join(f"{t}.csv:{meta['sha256'][t + '.csv']}\n" for t in TABLES).encode()).hexdigest()
+
+
+def legacy_checksums(meta, data=DATA):
+    # Older volumes stored the SHA256 of the whole manifest.json. Before commit 69eb5f1, generate.py wrote
+    # documents.json and manifest.json with the platform newline, so on Windows both had CRLF.
+    lf = hashlib.sha256((data / "manifest.json").read_bytes()).hexdigest()
+    docs = (data / "documents.json").read_text(encoding="utf-8").replace("\n", "\r\n")
+    crlf_meta = dict(meta, sha256=dict(meta["sha256"], **{"documents.json": hashlib.sha256(docs.encode()).hexdigest()}))
+    crlf = hashlib.sha256((json.dumps(crlf_meta, indent=2) + "\n").replace("\n", "\r\n").encode()).hexdigest()
+    return {lf, crlf}
+
+
 def seed():
     meta = manifest()
-    checksum = hashlib.sha256((DATA / "manifest.json").read_bytes()).hexdigest()
+    checksum = data_checksum(meta)
     current = sql("SELECT seed, checksum FROM public.seed_info;")
     if current:
-        if current != f"{meta['seed']}|{checksum}":
+        loaded_seed, loaded = current.split("|")
+        if loaded_seed != str(meta["seed"]):
             raise RuntimeError("Seed changed. Use an empty lab volume or restore the original SEED.")
+        if loaded != checksum:
+            if loaded not in legacy_checksums(meta):
+                raise RuntimeError("Seed data changed. Use an empty lab volume or restore the original SEED.")
+            sql(f"UPDATE public.seed_info SET checksum='{checksum}' WHERE checksum='{loaded}';")
+            print("Seed checksum upgraded to the CSV-only format.")
         print("Seed already loaded. Preserving CRM/ERP changes.")
         return
     statements = ["BEGIN;"]
