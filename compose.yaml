@@ -78,6 +78,10 @@ services:
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD}@postgres:5432/litellm
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       LITELLM_LOG: ERROR
+      # Trace LiteLLM (litellm-acompletion) gửi sang Langfuse khi `make obs` đang chạy; không chạy thì chỉ có cảnh báo trong log.
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
       DISABLE_SCHEMA_UPDATE: "false"
     depends_on:
       postgres: {condition: service_healthy}
@@ -286,6 +290,9 @@ services:
       APPROVAL_SECRET: ${APPROVAL_SECRET}
       SANDBOX_TOKEN: ${SANDBOX_TOKEN}
       A2A_TOKEN: ${A2A_TOKEN}
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
 
   research-agent:
     <<: *service
@@ -302,6 +309,124 @@ services:
       mcp-knowledge: {condition: service_healthy}
       litellm: {condition: service_healthy}
 
+  clickhouse:
+    profiles: [observability]
+    image: clickhouse/clickhouse-server:25.8.33.6-alpine
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes: [clickhouse:/var/lib/clickhouse]
+    networks: [obs-net]
+    mem_limit: 2g
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping | grep -q Ok"]
+
+  redis:
+    profiles: [observability]
+    image: redis:7.2.11-alpine
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    networks: [obs-net]
+    mem_limit: 256m
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+
+  langfuse-worker: &langfuse
+    profiles: [observability]
+    image: langfuse/langfuse-worker:3.227.1
+    depends_on:
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    environment: &langfuse-env
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD}@postgres:5432/langfuse
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      REDIS_HOST: redis
+      REDIS_AUTH: ${REDIS_PASSWORD}
+      SALT: ${LANGFUSE_SALT}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY}
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: us-east-1
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: day28admin
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      TELEMETRY_ENABLED: "false"
+    networks: [core-net, obs-net]
+    mem_limit: 1500m
+
+  langfuse-web:
+    <<: *langfuse
+    image: langfuse/langfuse:3.227.1
+    depends_on:
+      langfuse-worker: {condition: service_started}
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_URL: http://localhost:28109
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      # Tạo sẵn org, project và khóa API để agent-api và LiteLLM gửi trace được ngay.
+      LANGFUSE_INIT_ORG_ID: day28
+      LANGFUSE_INIT_ORG_NAME: Day28
+      LANGFUSE_INIT_PROJECT_ID: day28
+      LANGFUSE_INIT_PROJECT_NAME: day28
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_INIT_USER_EMAIL: admin@lab.local
+      LANGFUSE_INIT_USER_NAME: admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_ADMIN_PASSWORD}
+    ports: ["127.0.0.1:28109:3000"]
+    mem_limit: 3g
+    healthcheck:
+      <<: *health
+      start_period: 90s
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/public/health >/dev/null"]
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.5.0
+    entrypoint: ["/bin/sh", "-c", "printf %s \"$$QDRANT_API_KEY\" > /tmp/qdrant-key; exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=2d --web.enable-lifecycle"]
+    environment:
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+    volumes: [./observability/prometheus:/etc/prometheus:ro, prometheus:/prometheus]
+    ports: ["127.0.0.1:28106:9090"]
+    networks: [core-net, agents-net, sandbox-net, obs-net]
+    mem_limit: 512m
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/ready >/dev/null"]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    depends_on:
+      prometheus: {condition: service_healthy}
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:28105:3000"]
+    networks: [obs-net]
+    mem_limit: 512m
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null"]
+
 networks:
   core-net:
   agents-net:
@@ -309,9 +434,12 @@ networks:
     internal: true
   models:
     internal: true
+  obs-net:
 volumes:
   pg:
   objects:
   qdrant:
   kafka:
   airflow-logs:
+  clickhouse:
+  prometheus:

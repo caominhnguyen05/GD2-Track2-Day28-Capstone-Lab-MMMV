@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from agent_tools import DENIED, Gateway, ResearchClient, SandboxClient, Turn, build_tools
 from auth import ROLES, WRITE, identity, issue
 from common import api
+import tracing
 
 log = logging.getLogger("agent-api")
 STATE = SimpleNamespace(checkpointer=None, gateway=None, sandbox=None, research=None, model=None)
@@ -114,6 +115,11 @@ def text_of(message) -> str:
     return content.strip()
 
 
+def question_of(payload) -> str:
+    messages = payload.get("messages") if isinstance(payload, dict) else None
+    return text_of(messages[-1]) if messages else "[quyết định duyệt]"
+
+
 def config(user: dict, thread_id: str) -> dict:
     return {"configurable": {"thread_id": f"{user['sub']}:{thread_id}"}}
 
@@ -143,7 +149,7 @@ async def run_turn(user: dict, thread_id: str, payload, require_pending: bool = 
     if not require_pending and state.interrupts:
         raise HTTPException(409, "Hội thoại đang có yêu cầu chờ duyệt; hãy duyệt hoặc từ chối qua /chat/resume trước")
     before = len(state.values.get("messages", []))
-    started = time.monotonic()
+    started, wall = time.monotonic(), time.time()
     try:
         result = await agent.ainvoke(payload, cfg)
         ai = [m for m in result["messages"][before:] if m.type == "ai"]
@@ -164,9 +170,12 @@ async def run_turn(user: dict, thread_id: str, payload, require_pending: bool = 
     pending = result.get("__interrupt__")
     if pending:
         CHATS.labels("approval_required").inc()
-        return dict(body, status="approval_required", answer=pending[0].value["message"], interrupt=pending[0].value)
+        message = pending[0].value["message"]
+        tracing.record(user["sub"], thread_id, wall, time.time(), body["tool_calls"], "approval_required", question_of(payload), message)
+        return dict(body, status="approval_required", answer=message, interrupt=pending[0].value)
     CHATS.labels("done").inc()
     answer = next((text_of(m) for m in reversed(result["messages"]) if m.type == "ai" and text_of(m)), "")
+    tracing.record(user["sub"], thread_id, wall, time.time(), body["tool_calls"], "done", question_of(payload), answer)
     return dict(body, status="done", answer=answer)
 
 

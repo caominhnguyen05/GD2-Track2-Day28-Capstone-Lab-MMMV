@@ -47,4 +47,21 @@ Nhánh `data/handoff`, dựa trên bản tích hợp `7e9ed1a`. Mọi kết qu�
 
 ## Mục 11. Đóng góp
 
-Nhật Minh: bộ sinh dữ liệu, 43 tài liệu chính sách, contract (27 kiểm tra CDC + 7 tài liệu), pipeline Bronze/Silver/Gold/publish, lineage, embedding, test hồi quy (`tests/data_handoff/`), `check_data_units.py`, `check_data_handoff.py`, `scripts/verify/cp2.sh`/`cp3.sh`, review MCP (`evidence/cp4-data-review.txt`). Phần gốc CP1–CP3/JWT/MCP do Đức Minh làm trong bản tích hợp, giữ nguyên trong lịch sử Git. Số commit/PR đối chiếu bằng `git log` sau khi commit và mở PR.
+Nhật Minh (GitHub `trandinhnhatminh1452`), phần Data/Lakehouse (CP1 Postgres, CP2, CP3) và review quyền đọc MCP:
+
+- Bộ sinh dữ liệu xác định, 43 tài liệu chính sách, contract (27 kiểm tra CDC + 7 tài liệu).
+- Sửa pipeline: Bronze/Silver/Gold/publish, lineage, embedding; 13 test hồi quy (`tests/data_handoff/`), `check_data_units.py`, `check_data_handoff.py`, `scripts/verify/cp2.sh` và `cp3.sh`.
+- Review MCP: `evidence/cp4-data-review.txt`, `docs/DATA-HANDOFF.md`.
+- Tài liệu: `docs/DATA-HANDOFF.md`, `docs/DATA-ISSUES.md`, `submission/DATA_PR.md`, báo cáo này.
+
+Commit trên `main` (đối chiếu bằng `git log --author=trandinhnhatminh1452`):
+
+| Commit | Nội dung |
+|---|---|
+| `69eb5f1` | Hoàn thiện nghiệm thu và bàn giao Data/Lakehouse (message ghi "Lab28") |
+| `2ab6de6` | Merge `origin/main` vào `data/handoff`, giải quyết xung đột Makefile |
+| `ebd6694` | Merge [PR #2](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/2) `data/handoff` vào `main` (15/12/2026) |
+
+Phần gốc CP1–CP3/JWT/MCP trong bản tích hợp (PR #1) do Đức Minh làm, giữ nguyên trong lịch sử Git.
+
+Review: tại thời điểm viết, PR #2 chưa có review nào trên GitHub (kiểm bằng API) và đã được merge bởi chính tác giả; review MCP của Nhật Minh được ghi bằng tài liệu/evidence, chưa có review trên PR của Vinh. Cần Vinh/Đức Minh review lại sau merge và Nhật Minh review PR của người khác nếu muốn tính vào phần G.

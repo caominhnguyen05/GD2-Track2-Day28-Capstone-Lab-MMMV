@@ -2,19 +2,21 @@
 
 Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
 
-> Đã triển khai **CP1 và CP2**. Hệ thống hiện có 7 dịch vụ chạy liên tục và tác vụ `register-cdc` chạy một lần. Sơ đồ 22 container bên dưới mô tả mục tiêu toàn bài. CP3–CP7 và 10 ca kiểm thử agent chưa được triển khai.
+> Đã triển khai **CP1–CP5** (lõi, CDC, lakehouse, gateway/MCP/A2A, agent + sandbox) và có đủ cấu hình **CP6** (Prometheus, Grafana, Langfuse, bật bằng `make obs`). CP6 chưa có bằng chứng chạy thật, `make verify-cp6` sẽ sinh `evidence/cp6-observability.txt`. CP7 còn thiếu ba lần `make test-3x` và báo cáo cuối.
 
-## Chạy và nghiệm thu CP1–CP2
+## Chạy và nghiệm thu
 
 Cần Docker Compose v2 trở lên, Python ≥3.11, Make và curl. Chạy tại thư mục gốc repo.
 
 ```bash
 make init
 # Điền LLM_API_KEY trong .llm.env trước khi thử chat thật
-make up
+make up           # CP1-CP5, tự build image dùng chung
 make status
-make verify-cp2
-make verify-cp1
+make test         # unit test + verify CP1-CP5 (10 case agent gọi LLM thật)
+make obs          # CP6: ClickHouse, Redis, Langfuse, Prometheus, Grafana (cần thêm ~8 GiB RAM)
+make verify-cp6
+make test-3x      # CP7: ba lần make test, evidence/make-test-run{1,2,3}.txt
 ```
 
 - `make up` tự tạo các biến còn thiếu, tải và kiểm tra SHA-256 của MiniLM, sinh dữ liệu và khởi động dịch vụ. Có thể chạy lại. `make stop` dừng riêng project `vin-day28` và giữ volume.
@@ -29,7 +31,13 @@ make verify-cp1
 | Qdrant | 28107 | `GET /collections` yêu cầu `api-key` |
 | LiteLLM | 28108 | `GET /health/liveliness`, `POST /v1/embeddings`, `POST /v1/chat/completions` |
 | Debezium Connect | 28115 | [Trạng thái connector](http://127.0.0.1:28115/connectors/day28-postgres/status) |
-| Postgres, Kafka, embedding | Chỉ mạng nội bộ | `make status` và `make verify` |
+| agent-api | 28101 | `POST /auth/login`, `POST /chat` (JWT) |
+| Airflow | 28102 | DAG CDC mỗi phút, DAG tài liệu mỗi 10 phút |
+| Grafana / Prometheus | 28105 / 28106 | `make obs`; dashboard `Day 28`, 10 target, luật SLO |
+| Langfuse | 28109 | `make obs`; trace `agent-chat` theo `sessionId` |
+| research-agent / MCP data, knowledge, actions | 28111 / 28112 / 28113 / 28114 | agent card công khai; `/health`, `/metrics` |
+| pipeline | 28116 | `GET /publication` (bearer `PIPELINE_TOKEN`) |
+| Postgres, Kafka, embedding, sandbox-runner | Chỉ mạng nội bộ | `make status` và `make verify` |
 
 Trên máy Docker giới hạn RAM, service `vllm-embedding` chạy MiniLM đa ngôn ngữ qua ONNX Runtime CPU, tương thích OpenAI, chỉ nhận truy cập từ LiteLLM qua mạng nội bộ. Alias `embed` trả 384 chiều. Service `minio` dùng RustFS tương thích S3. Xem [quy ước triển khai](docs/CP1-CP2.md) để biết cách đổi seed và giới hạn của bản lab.
 
