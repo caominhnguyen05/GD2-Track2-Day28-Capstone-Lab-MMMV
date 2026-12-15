@@ -190,3 +190,63 @@ def test_a2a_client_against_real_research_agent(stack, monkeypatch):
     monkeypatch.setattr(gc, "_env", lambda n, d=None: "sai-token-0123456789abcdef" if n == "A2A_TOKEN" else real_env(n, d))
     bad = asyncio.run(gc.ask_research_agent("x", timeout=20))
     assert bad["state"] != "completed" and bad["error"]
+
+
+# Bảng gốc từ docs/API-SPEC.md, gõ lại độc lập với services/auth.py: (viewer, analyst, admin, research) = 1 được, 0 bị từ chối
+SPEC_MATRIX = {
+    "describe_dataset": ("data", (1, 1, 1, 1), {}),
+    "read_crm": ("data", (1, 1, 1, 0), {"limit": 1}),
+    "read_erp": ("data", (0, 1, 1, 0), {"limit": 1}),
+    "query_gold": ("data", (1, 1, 1, 0), {"account_id": "C-1001"}),
+    "get_lineage": ("data", (1, 1, 1, 0), {"limit": 1}),
+    "search_documents": ("knowledge", (1, 1, 1, 1), {"query": "trần hạn mức"}),
+    "get_document": ("knowledge", (1, 1, 1, 1), {"doc_id": "DOC-CREDIT-01"}),
+    "create_credit_request": ("actions", (0, 1, 1, 0), {"account_id": "C-1001", "requested_vnd": 1000000,
+                                                       "reason": "kiểm ma trận", "idempotency_key": "matrix-probe-0001"}),
+}
+ROLE_ORDER = ("viewer", "analyst", "admin", "research")
+
+
+def test_full_role_matrix_against_api_spec(stack):
+    """8 tool MCP x 4 vai trò, gọi trực tiếp từng MCP server. 'Bị từ chối' = lỗi Forbidden (khác lỗi tham số/duyệt người).
+    create_credit_request không kèm chữ ký duyệt nên vai trò được phép sẽ dừng ở 'Human approval required', KHÔNG ghi gì."""
+    import check_tools
+    check_tools.env = {"JWT_SECRET": SECRET}
+    mismatches, rows = [], []
+    for tool, (server, expected, args) in SPEC_MATRIX.items():
+        cells = []
+        for role, want in zip(ROLE_ORDER, expected):
+            res = check_tools.rpc(PORTS[server], check_tools.jwt(role), "tools/call", tool, args)
+            text = str(res)
+            denied = bool(res.get("isError")) and "Forbidden" in text
+            cells.append("denied" if denied else "allowed")
+            if denied == bool(want):
+                mismatches.append((tool, role, "spec=" + ("allowed" if want else "denied"), "actual=" + cells[-1]))
+        rows.append(f"MATRIX {tool:<22}" + " ".join(f"{r}={c:<7}" for r, c in zip(ROLE_ORDER, cells)))
+    print("\n".join(rows))
+    assert not mismatches, mismatches
+    assert _db("SELECT count(*) FROM erp.credit_requests WHERE idempotency_key='matrix-probe-0001'") == "0"
+
+
+def test_llm_cost_query_and_report():
+    """Truy vấn của scripts/llm_cost.py chạy được trên bảng LiteLLM dựng theo lược đồ thật. DỮ LIỆU Ở ĐÂY LÀ GIẢ,
+    chỉ để kiểm cú pháp SQL và cách trình bày, KHÔNG phải số đo chi phí của nhóm."""
+    import llm_cost
+    with psycopg.connect(PG_DSN, autocommit=True) as c:
+        c.execute('''DROP TABLE IF EXISTS "LiteLLM_SpendLogs"; DROP TABLE IF EXISTS "LiteLLM_VerificationToken";
+            CREATE TABLE "LiteLLM_VerificationToken"(token text PRIMARY KEY, key_alias text, max_budget double precision);
+            CREATE TABLE "LiteLLM_SpendLogs"(request_id text PRIMARY KEY, api_key text, call_type text, model text,
+              prompt_tokens int, completion_tokens int, total_tokens int, spend double precision, "startTime" timestamptz);
+            INSERT INTO "LiteLLM_VerificationToken" VALUES ('h1','agent-api',1.0), ('h2','pipeline',0.25);
+            INSERT INTO "LiteLLM_SpendLogs" VALUES
+              ('r1','h1','acompletion','gpt-x',100,50,150,0.01,now()), ('r2','h1','acompletion','gpt-x',200,20,220,0.02,now()),
+              ('r3','h2','aembedding','embed',30,0,30,0,now()), ('r4','h1','acompletion','gpt-y',10,5,15,0,now()),
+              ('r5','zz','acompletion','gpt-x',1,1,2,0.5,now() - interval '30 days');''')
+        rows = c.execute(llm_cost.build_query(None)).fetchall()
+        recent = c.execute(llm_cost.build_query(time.strftime("%Y-%m-%d"))).fetchall()
+    by = {(r[0], r[1]): r for r in rows}
+    assert by[("agent-api", "gpt-x")][3] == 2 and abs(by[("agent-api", "gpt-x")][6] - 0.03) < 1e-9
+    assert by[("khác/đã xóa", "gpt-x")][6] == 0.5 and len(recent) == 3        # --since loại bản ghi 30 ngày trước
+    text = llm_cost.render(rows)
+    assert "**0.5300**" in text and "CẢNH BÁO" in text and "agent-api/gpt-y" in text   # spend = 0 của llm bị cảnh báo
+    assert "embed" in text and "pipeline/embed" not in text                           # embedding spend 0 là bình thường
