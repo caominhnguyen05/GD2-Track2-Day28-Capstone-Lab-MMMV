@@ -1,6 +1,6 @@
 PYTHON := $(shell command -v python3.11 || command -v python3)
 export PYTHONDONTWRITEBYTECODE := 1
-.PHONY: up models init data status stop verify verify-cp1 verify-cp2 verify-cp3 verify-cp4 verify-cp5 verify-cp6 obs test-data test test-3x
+.PHONY: up models init data status stop verify verify-cp1 verify-cp2 verify-cp3 verify-cp4 verify-cp5 verify-cp6 verify-variants obs test-data test test-3x
 up: init models data
 	$(PYTHON) scripts/lab.py up
 models:
@@ -24,6 +24,9 @@ verify-cp4:
 	$(PYTHON) scripts/check_tools.py
 verify-cp5:
 	$(PYTHON) scripts/check_agent.py
+# Biến thể của 10 case (diễn đạt khác, sửa CRM rồi hỏi lại, tài liệu độc mới...). Sửa dữ liệu nguồn rồi khôi phục.
+verify-variants:
+	$(PYTHON) scripts/check_variants.py
 obs:
 	docker compose --profile observability up -d --wait --wait-timeout 300 clickhouse redis langfuse-worker langfuse-web prometheus grafana
 verify-cp6:
