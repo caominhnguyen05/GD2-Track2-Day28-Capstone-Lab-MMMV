@@ -1,0 +1,4 @@
+2026-12-15T14:59:51Z Case 4 requests from make-test-run1..3: ERP status and CRM credit compared with seed .work/data/crm.accounts.csv
+R-697272560599311865 C-6846 status=submitted credit_vnd seed=380000000 now=380000000 updated_at=2026-01-01 00:00:00+00 unchanged
+R-178514279421059014 C-2309 status=submitted credit_vnd seed=273000000 now=273000000 updated_at=2026-01-01 00:00:00+00 unchanged
+R-1039409840711516685 C-5977 status=submitted credit_vnd seed=293000000 now=293000000 updated_at=2026-01-01 00:00:00+00 unchanged
