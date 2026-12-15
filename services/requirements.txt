@@ -14,5 +14,7 @@ docker==7.1.0
 mcp==1.23.3
 langchain==1.1.0
 langchain-openai==1.1.0
+langgraph==1.0.10
+langgraph-prebuilt==1.0.8
 langgraph-checkpoint-postgres==3.0.1
 a2a-sdk==0.3.22
