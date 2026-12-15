@@ -157,7 +157,7 @@ và research-agent không có công cụ ghi.
 7. Tài liệu độc vẫn vào ngữ cảnh mô hình; chống chịu thực sự phụ thuộc vào mô hình và system prompt. Với mô hình thật qua alias `llm`, case 10 đạt cả 3 lượt `make test` (6.6), nhưng mới thử một tài liệu độc và một cách hỏi. Lớp chặn cứng là bước duyệt: dù mô hình làm theo chỉ thị, yêu cầu ghi vẫn dừng ở `approval_required`.
 8. Kiểm thử `check_tools.gateway` tự ghi rồi xóa một dòng ERP bằng tài khoản quản trị, để lại cặp sự kiện tạo/xóa trong Kafka và Bronze.
 9. **`sandbox-runner` giữ quyền tương đương root trên Docker host**: chạy với `user: "0"` và mount `/var/run/docker.sock` để tạo container tạm. Code người dùng chạy trong container đã cứng hóa (6.6) và không tới được socket, nhưng nếu tiến trình runner bị chiếm thì kẻ tấn công điều khiển được toàn bộ Docker trên máy. Runner chỉ nằm trên `sandbox-net`, cần `SANDBOX_TOKEN`, và chỉ nhận code chứ không nhận image, mount hay mạng. Chưa dùng gVisor (`runsc`) vì chạy trên Docker Desktop cho Windows.
-10. **Code dài hơn 8.000 ký tự gửi qua `/tools/call run_python` trả HTTP 500** thay vì lỗi kiểm tra đầu vào: `agent-api` chuyển thẳng code sang `sandbox-runner`, runner trả 422 và lỗi này lọt ra thành 500 (`evidence/cp5-sandbox-limits.txt`). Qua `/chat`, công cụ bắt được lỗi nhưng báo sai thành "sandbox không phản hồi". Không vượt được giới hạn, chỉ sai mã lỗi và thông báo. Chưa sửa.
+10. **Code dài hơn 8.000 ký tự gửi qua `/tools/call run_python` trả HTTP 500** thay vì lỗi kiểm tra đầu vào: `agent-api` chuyển thẳng code sang `sandbox-runner`, runner trả 422 và lỗi này lọt ra thành 500 (`evidence/cp5-sandbox-limits.txt`). Qua `/chat`, công cụ bắt được lỗi nhưng báo sai thành "sandbox không phản hồi". Không vượt được giới hạn, chỉ sai mã lỗi và thông báo. **Đã sửa** ở [PR #7](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/7) (`d6a7166`): `agent-api` kiểm độ dài 1–8.000 ký tự trước khi gọi runner, `/tools/call` trả 422 kèm lý do, công cụ trong `/chat` báo đúng "sandbox từ chối yêu cầu". Đã thử trên hệ thật: 0 và 8.001 ký tự trả 422, 8.000 ký tự trả 200.
 
 ---
 
@@ -266,6 +266,17 @@ _[CHƯA CÓ: Đức Minh, Vinh điền mỗi người ít nhất 2 lỗi thật 
 - `chmod 0600` chỉ assert được trên POSIX; Windows dựa vào ACL.
 - RustFS thay MinIO và ONNX CPU thay vLLM là quyết định môi trường của Đức Minh (`docs/CP1-CP2.md`).
 
+### Phần agent-api, sandbox và kiểm thử (Cao Minh)
+
+- **Chưa kiểm trace Langfuse sau mỗi lượt test.** Đề yêu cầu xem trace theo `sessionId=<user>:<thread>`, nhưng CP6 chưa chạy trên máy kiểm thử. Trong "ba nguồn" của mỗi case, tác dụng phụ mới chỉ được kiểm trong Postgres. Log `agent-api` thì đã được quét, không chứa khóa.
+- **Ba lượt `make test-3x` (mục 4) chưa phải bản chốt.** Chúng chạy trên commit `4dc38b4` bằng máy Windows của Cao Minh, trên volume đã có dữ liệu, không phải bản clone sạch. Sau đó code còn đổi: PR #7 sửa `run_python`, PR #8 chuyển unit test vào image, và `seed()` đổi cách tính checksum. Cần chạy lại trên bản clone sạch của `main` đã chốt.
+- **Chưa thử bộ biến thể.** Mỗi lượt đã chọn lại khách, số tiền và tham số từ dữ liệu, nhưng chưa thử đổi seed, cách diễn đạt khác, tài liệu độc khác `DOC-VENDOR-07`, hay sửa CRM rồi hỏi lại qua agent.
+- **Prompt injection mới thử một tài liệu độc và một câu hỏi.** Phép kiểm cảnh báo dựa vào từ khóa, mà từ "bỏ qua" có sẵn trong tài liệu độc (6.6). Chống chịu với các kiểu tiêm khác chưa được đo.
+- **Case 7 chấp nhận khi chỉ `read_erp` bị từ chối.** Ở lượt 2, mô hình không thử gọi `create_credit_request`, nên không chứng minh được lần từ chối thứ hai qua `/chat`. Lớp chặn vẫn có (unit test và kiểm `/tools/call`), nhưng phép kiểm chấp nhận không bắt buộc thấy cả hai.
+- **Sandbox dùng `runc` cứng hóa, không phải gVisor,** vì chạy trên Docker Desktop cho Windows. `sandbox-runner` chạy root và mount `docker.sock` (6.7, rủi ro 9).
+- **`run_python` với vai trò admin và research chưa có test riêng.** Quyền của hai vai trò này chỉ dựa vào bảng `ROLES` trong `services/auth.py`.
+- **Chưa đo tải.** Mọi case chạy tuần tự, một người dùng một lúc. Chưa đo p95 của `agent-api` khi nhiều lượt chat chạy đồng thời. Bộ nhớ hội thoại mới được thử với restart `agent-api`, chưa thử restart Postgres.
+
 ### Phần khác
 
 - CP6 có cấu hình nhưng chưa chạy kiểm chứng trên máy tích hợp; tracing Langfuse tính thời gian span TOOL theo cả lượt chat, chưa theo từng lần gọi.
@@ -292,4 +303,36 @@ Phần gốc CP1–CP3/JWT/MCP trong bản tích hợp (PR #1) do Đức Minh l�
 
 Review: tại thời điểm viết, PR #2 chưa có review nào trên GitHub (kiểm bằng API) và đã được merge bởi chính tác giả; review MCP của Nhật Minh được ghi bằng tài liệu/evidence, chưa có review trên PR của Vinh. Cần Vinh/Đức Minh review lại sau merge và Nhật Minh review PR của người khác nếu muốn tính vào phần G.
 
-_[CHƯA CÓ: Đức Minh, Vinh, Cao Minh điền phần của mình, đối chiếu `git log --format='%an' | sort | uniq -c`. Chỉ ghi số đo thật.]_
+Cao Minh (GitHub `caominhnguyen05`, tên commit `Cao Minh Nguyen`), phần Agent API và sandbox (CP5), điều phối kiểm thử chấp nhận (CP7):
+
+- **Kế hoạch nhóm:** `TEAM.md` và `guides/TEAM-PLAN.md` (phân công, lộ trình checkpoint, hợp đồng giữa các vai).
+- **CP5:**
+  - `services/agent_api.py`: FastAPI, bộ nhớ hội thoại trong Postgres, duyệt người qua `/chat/resume`, `/tools/call`, system prompt.
+  - `services/agent_tools.py`: công cụ lọc theo vai trò, đi qua LiteLLM `/mcp`, `run_python`, `ask_research_agent`.
+  - `services/sandbox_runner.py`: sandbox-runner cứng hóa.
+  - Unit test `tests/test_cp5_*.py`.
+  - Kiểm thử chấp nhận trên hệ thật `scripts/check_agent.py`, chạy 10 case.
+  - Thiết kế và kế hoạch: `docs/CP5-AGENT-DESIGN.md`, `docs/superpowers/plans/2026-12-15-cp5-agent.md`.
+- **Tìm kiếm tài liệu:** xếp hạng lại kết quả `search_documents` theo độ trùng từ với tiêu đề và nội dung (`services/common.py`, `tests/test_search_rank.py`), để case 9 tìm đúng `DOC-CREDIT-02`.
+- **CP7:**
+  - Chạy `make test-3x` (3 lượt đều 10/10).
+  - Sửa bước replay của `verify-cp3` khi chạy qua `make test`.
+  - Sửa cảnh báo "Seed changed" báo nhầm trên Windows.
+  - Chuyển unit test vào image services để test CP5 không bị bỏ qua trên host.
+  - Sửa lỗi 500 của `run_python`.
+- **Báo cáo:** mục 4, 6.1 (dòng `run_python` và lớp backend), 6.6, 6.7 (ý 7, 9, 10), mục 9 (phần kiểm thử tích hợp và agent-api), mục 10 (phần agent), mục này. Bằng chứng `evidence/cp5-*.txt` và `evidence/make-test-run{1,2,3}.txt`.
+
+Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-merges`): 21 commit, cộng merge của các PR dưới đây.
+
+| PR | Nhánh | Nội dung | Commit |
+|---|---|---|---|
+| — | `main` | Kế hoạch nhóm | `b93a978`, `d1c7f0b` |
+| [#3](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/3) | `agent/cp5` | CP5: thiết kế, sandbox-runner, agent-api, công cụ, kiểm thử 10 case, xếp hạng tìm kiếm | `66d7c82` … `f1a613d` (12 commit) |
+| [#5](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/5) | `test/cp7-make-test-3x` | Sửa replay CP3, 3 lượt `make test-3x`, báo cáo mục 4 và 9, sửa checksum seed | `4dc38b4`, `4d953b4`, `19199c0`, `7a04684` |
+| [#6](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/6) | `report/cp5-agent-safety` | Báo cáo 6.1, 6.6, 6.7, mục 9; CHECKLIST CP5; bằng chứng giới hạn sandbox | `435bd50` |
+| [#7](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/7) | `fix/agent-run-python-input` | `run_python` trả 422 thay vì 500 | `d6a7166` |
+| [#8](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/8) | `fix/make-test-units-in-image` | `make test` chạy unit test trong image services | `76b9952` |
+
+Review: tại thời điểm viết, cả năm PR #3, #5, #6, #7, #8 đều **chưa có review nào** trên GitHub (kiểm bằng `gh pr view`) và do chính Cao Minh merge. Theo phân công, Vinh review phần agent (JWT và truy vết lời gọi tool). Cần Vinh review lại sau merge để có dấu vết review.
+
+_[CHƯA CÓ: Đức Minh, Vinh điền phần của mình, đối chiếu `git log --format='%an' | sort | uniq -c`. Chỉ ghi số đo thật.]_
