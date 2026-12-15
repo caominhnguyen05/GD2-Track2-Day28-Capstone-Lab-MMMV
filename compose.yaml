@@ -255,6 +255,38 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       APPROVAL_SECRET: ${APPROVAL_SECRET}
 
+  sandbox-runner:
+    <<: *service
+    command: [sandbox_runner:app]
+    # Root inside the runner only to reach the Docker socket; the code itself runs as 65534 in a throwaway container.
+    user: "0"
+    volumes: [./services:/srv:ro, /var/run/docker.sock:/var/run/docker.sock]
+    networks: [sandbox-net]
+    mem_limit: 384m
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN}
+      SANDBOX_IMAGE: python:3.11-slim
+
+  agent-api:
+    <<: *service
+    command: [agent_api:app]
+    ports: ["127.0.0.1:28101:8000"]
+    networks: [core-net, agents-net, sandbox-net]
+    mem_limit: 512m
+    depends_on:
+      postgres: {condition: service_healthy}
+      litellm: {condition: service_healthy}
+      sandbox-runner: {condition: service_healthy}
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      AGENT_LLM_KEY: ${AGENT_LLM_KEY}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+      APPROVAL_SECRET: ${APPROVAL_SECRET}
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN}
+      A2A_TOKEN: ${A2A_TOKEN}
+
   research-agent:
     <<: *service
     command: [research_agent:app]
@@ -273,6 +305,8 @@ services:
 networks:
   core-net:
   agents-net:
+  sandbox-net:
+    internal: true
   models:
     internal: true
 volumes:

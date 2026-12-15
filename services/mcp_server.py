@@ -12,7 +12,7 @@ from pydantic import Field
 from starlette.responses import JSONResponse
 from fastapi import HTTPException
 
-from common import env, metrics, embed, qdrant
+from common import env, metrics, embed, qdrant, rerank
 from auth import identity, signature, ROLES, MCP
 
 name = env("SERVER")
@@ -20,6 +20,7 @@ server = FastMCP(name, stateless_http=True, json_response=True,
                  transport_security=TransportSecuritySettings(
                      allowed_hosts=["localhost:*", "127.0.0.1:*", f"mcp-{name}:*"]))
 claims = ContextVar("claims")
+CANDIDATES = 40   # dense candidates re-ranked by common.rerank before keeping top_k
 calls = Counter("day28_mcp_calls", "Tool calls", ("tool", "role", "result"))
 
 
@@ -105,8 +106,8 @@ def search_documents(query: str = Field(min_length=1,max_length=1000), top_k: in
     """All roles. Find relevant Vietnamese policy texts by meaning and return their source IDs."""
     where = filters("search_documents",category)
     result = qdrant("POST","/points/query",{"query":embed([query])[0],"filter":where,
-                                          "limit":top_k,"with_payload":True})
-    return [r["payload"] for r in result["points"]]
+                                          "limit":max(top_k,CANDIDATES),"with_payload":True})
+    return rerank(query, result["points"], top_k)
 
 
 def get_document(doc_id: str):
