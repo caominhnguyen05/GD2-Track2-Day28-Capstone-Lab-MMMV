@@ -4,7 +4,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 GATEWAY_NAMES = ["actions-create_credit_request", "knowledge-search_documents", "knowledge-get_document",
                  "data-describe_dataset", "data-read_crm", "data-read_erp", "data-query_gold", "data-get_lineage"]
 SCHEMA = {"type": "object", "properties": {"account_id": {"type": "string"}, "query": {"type": "string"},
-                                           "limit": {"type": "integer"}}}
+                                           "limit": {"type": "integer"}, "category": {"type": "string"}}}
 
 
 def catalog():
@@ -21,8 +21,8 @@ class FakeGateway:
         return catalog()
 
     async def call(self, full_name, args, jwt):
-        self.calls.append((full_name, args, jwt))
-        return self.reply
+        self.calls.append((full_name, dict(args), jwt))
+        return self.reply(args) if callable(self.reply) else self.reply
 
 
 class FakeSandbox:

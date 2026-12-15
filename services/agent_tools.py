@@ -93,6 +93,14 @@ def untrusted(text: str) -> str:
             f"{text}\n<<HẾT DỮ LIỆU KHÔNG TIN CẬY>>")
 
 
+def is_empty(text: str) -> bool:
+    try:
+        value = json.loads(text) if text.strip() else []
+    except ValueError:
+        return False
+    return value in ([], {"result": []})
+
+
 def mcp_tool(entry: dict, user: dict, jwt: str, deps, turn: Turn) -> StructuredTool:
     tool, role = entry["short"], user["role"]
 
@@ -101,6 +109,10 @@ def mcp_tool(entry: dict, user: dict, jwt: str, deps, turn: Turn) -> StructuredT
             return deny(tool, role, turn)
         try:
             is_error, text = await deps.gateway.call(entry["name"], args, jwt)
+            if tool == "search_documents" and args.get("category") and not is_error and is_empty(text):
+                # a guessed category silently filters everything out: search again without it
+                args = {k: v for k, v in args.items() if k != "category"}
+                is_error, text = await deps.gateway.call(entry["name"], args, jwt)
         except Exception as error:  # gateway unreachable: report it, never invent data
             return f"LỖI: không gọi được công cụ {tool} ({type(error).__name__})."
         if is_error and "Forbidden" in text:

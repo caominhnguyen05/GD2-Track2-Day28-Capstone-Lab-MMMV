@@ -60,6 +60,15 @@ class McpTools(unittest.TestCase):
         asyncio.run(tools["read_crm"].ainvoke({"account_id": "C-1"}))
         self.assertEqual(gateway.calls, [("data-read_crm", {"account_id": "C-1"}, "jwt-analyst")])
 
+    def test_empty_search_with_category_retries_without_it(self):
+        found = (False, '{"result": [{"doc_id": "DOC-CREDIT-01"}]}')
+        gateway = FakeGateway(reply=lambda args: (False, '{"result": []}') if args.get("category") else found)
+        tools, _ = tools_for("analyst", gateway)
+        result = asyncio.run(tools["search_documents"].ainvoke({"query": "nâng hạn mức", "category": "tín dụng"}))
+        self.assertIn("DOC-CREDIT-01", result)
+        self.assertEqual([c[1] for c in gateway.calls],
+                         [{"query": "nâng hạn mức", "category": "tín dụng"}, {"query": "nâng hạn mức"}])
+
     def test_forbidden_from_mcp_counts_as_denied(self):
         gateway = FakeGateway(reply=(True, "Error executing tool read_crm: Forbidden"))
         tools, turn = tools_for("viewer", gateway)

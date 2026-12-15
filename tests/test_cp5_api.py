@@ -131,6 +131,9 @@ class Prompt(unittest.TestCase):
     def test_prompt_requires_customer_identity(self):
         self.assertIn("nêu mã khách, tên công ty và vùng", agent_api.SYSTEM_PROMPT)
 
+    def test_prompt_requires_lineage_for_provenance_questions(self):
+        self.assertIn("hỏi dữ liệu lấy từ phiên bản hay nguồn nào thì gọi thêm get_lineage", agent_api.SYSTEM_PROMPT)
+
     def test_prompt_routes_research_requests_to_research_agent(self):
         self.assertIn("nhờ research agent thì phải gọi ask_research_agent", agent_api.SYSTEM_PROMPT)
 

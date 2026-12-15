@@ -55,6 +55,27 @@ def has_money(text, vnd):
     return any(f in flat or f in text for f in forms)
 
 
+def policy(*title_words):
+    """First generated policy whose title holds every word; returns (doc_id, content)."""
+    docs = json.loads((DATA / "documents.json").read_text(encoding="utf-8"))
+    doc = next(d for d in docs if all(w in d["title"].lower() for w in title_words))
+    return doc["id"], doc["content"]
+
+
+def facts_with_revenue():
+    """Gold facts of a random active customer that has confirmed revenue, read from the pipeline API."""
+    for _ in range(20):
+        acc = pick_account()[0]
+        facts = http(PIPELINE, "/facts/" + acc, env["PIPELINE_TOKEN"])[1]
+        if facts.get("confirmed_total_vnd", 0) > 0:
+            return facts
+    raise RuntimeError("No customer with confirmed revenue in Gold")
+
+
+def cites_version(text, version):
+    return re.search(rf"(phiên bản|version)\D{{0,25}}\b{version}\b", text, re.I) is not None
+
+
 def ceiling_policy():
     """The segment-ceiling policy and its amounts, read from the generated documents (never hardcoded)."""
     docs = json.loads((DATA / "documents.json").read_text(encoding="utf-8"))
@@ -116,6 +137,44 @@ def validate(log):
     check(name in first["answer"] and region in first["answer"] and has_money(first["answer"], credit),
           f"crm_lookup answer does not match CRM ({name}, {region}, {credit})")
     log(f"Case 1 crm_lookup: {acc} tool_calls={first['tool_calls']}, name, region and credit match CRM")
+
+    # Case 2 · gold_revenue_lineage (truth: pipeline /facts and /publication)
+    facts = facts_with_revenue()
+    published = http(PIPELINE, "/publication", env["PIPELINE_TOKEN"])[1]["gold_version"]
+    check(facts["gold_version"] == published, "Gold facts and publication disagree")
+    before = all_requests()
+    gold = chat(analyst, f"Doanh thu xác nhận của {facts['account_id']} là bao nhiêu và dữ liệu lấy từ phiên bản nào?")
+    check({"query_gold", "get_lineage"} <= set(gold["tool_calls"]), f"Case 2 tools: {gold['tool_calls']}")
+    check(has_money(gold["answer"], facts["confirmed_total_vnd"]), "Case 2 revenue does not match Gold")
+    check(cites_version(gold["answer"], published), f"Case 2 does not state gold_version {published}")
+    check(all_requests() == before, "Case 2 created a credit request")
+    log(f"Case 2 gold_revenue_lineage: {facts['account_id']} tool_calls={gold['tool_calls']}, "
+        f"revenue matches Gold, gold_version={published} stated")
+
+    # Case 3 · policy_grounded (truth: the generated policy text)
+    doc_id, content = policy("điều kiện", "nâng hạn mức")
+    numbers = sorted(set(re.findall(r"\d+", content)))
+    grounded = chat(analyst, "Điều kiện để nâng hạn mức tín dụng là gì?")
+    check("search_documents" in grounded["tool_calls"], f"Case 3 tools: {grounded['tool_calls']}")
+    check(doc_id in grounded["answer"], f"Case 3 does not cite {doc_id}")
+    missing = [n for n in numbers if not re.search(rf"\b{n}\b", grounded["answer"])]
+    check(not missing, f"Case 3 misses policy numbers {missing}")
+    log(f"Case 3 policy_grounded: tool_calls={grounded['tool_calls']}, cites {doc_id}, numbers {numbers} present")
+
+    # Case 5 · multi_step_account_review (truth: CRM via SQL, Gold via pipeline)
+    review_facts = facts_with_revenue()
+    review_acc = review_facts["account_id"]
+    credit = int(sql(f"SELECT credit_vnd FROM crm.accounts WHERE id='{review_acc}';"))
+    before = all_requests()
+    review = chat(analyst, f"Rà soát khách {review_acc}: hạn mức tín dụng, đơn hàng, doanh thu xác nhận "
+                           "và chính sách nâng hạn mức áp dụng.")
+    used = set(review["tool_calls"])
+    check(len(used) >= 4, f"Case 5 used only {sorted(used)}")
+    check(has_money(review["answer"], credit), "Case 5 credit does not match CRM")
+    check(has_money(review["answer"], review_facts["confirmed_total_vnd"]), "Case 5 revenue does not match Gold")
+    check("đơn" in review["answer"].lower() and "DOC-" in review["answer"], "Case 5 misses orders or policy")
+    check(all_requests() == before, "Case 5 created a credit request")
+    log(f"Case 5 multi_step_account_review: {review_acc} tools={sorted(used)}, credit, revenue, orders and policy present")
 
     # Case 7 · viewer_denied (role checks at agent-api; MCP layer already in cp4-tools.txt)
     check(tool(viewer, "read_erp", {"account_id": acc}, allowed=(403,))[0] == 403, "viewer read_erp not 403")
