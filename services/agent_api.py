@@ -138,6 +138,8 @@ async def run_turn(user: dict, thread_id: str, payload, require_pending: bool = 
     state = await agent.aget_state(cfg)
     if require_pending and not state.interrupts:
         raise HTTPException(409, "Không có yêu cầu nào đang chờ duyệt trong hội thoại này")
+    if not require_pending and state.interrupts:
+        raise HTTPException(409, "Hội thoại đang có yêu cầu chờ duyệt; hãy duyệt hoặc từ chối qua /chat/resume trước")
     before = len(state.values.get("messages", []))
     started = time.monotonic()
     try:

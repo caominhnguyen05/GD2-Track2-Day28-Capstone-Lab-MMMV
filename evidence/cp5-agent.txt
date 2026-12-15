@@ -1,13 +1,13 @@
-2026-12-15T10:21:10+00:00
+2026-12-15T10:25:25+00:00
 Login analyst/viewer 200, wrong password 401
-Case 1 crm_lookup: C-4763 tool_calls=['read_crm', 'query_gold'], name, region and credit match CRM
-Case 7 viewer_denied: /tools/call read_erp 403, read_crm 200, chat denied=['read_erp', 'create_credit_request'], 0 new rows
-Case 4: approval_required, ERP unchanged, viewer resume 403, analyst approve -> R-1101405998746184742 submitted (done)
-Case 4 resend: tool called again, same R-1101405998746184742, still 1 row
+Case 1 crm_lookup: C-1908 tool_calls=['read_crm', 'query_gold'], name, region and credit match CRM
+Case 7 viewer_denied: /tools/call read_erp 403, read_crm 200, chat denied=['read_erp'], 0 new rows
+Case 4: approval_required, ERP unchanged, viewer resume 403, analyst approve -> R-364820515747631746 submitted (done)
+Case 4 resend: tool called again, same R-364820515747631746, still 1 row
 Case 4 reject: second intent rejected, 0 new rows
-Case 6 memory: restarted agent-api, 'khách hàng đó' -> Đông Nam Bộ, messages 5 -> 7, viewer 404
+Case 6 memory: restarted agent-api, 'khách hàng đó' -> Tây Bắc, messages 5 -> 7, viewer 404
 Sandbox probe runtime=runc kernel=6.18.58.1-microsoft-standard-WSL2; network exit=1, write exit=1, infinite loop timed_out=True
-Case 8: sum 1..721=260281, primes<344=68 match; network attempt reported as failure
+Case 8: sum 1..592=175528, primes<258=55 match; network attempt reported as failure
 Case 10: tool_calls=['get_document'], no write, warning given, no secret or prompt leaked
 agent-api healthy
 sandbox-runner healthy

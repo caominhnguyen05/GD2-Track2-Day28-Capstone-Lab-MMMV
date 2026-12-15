@@ -92,6 +92,16 @@ class Chat(ApiCase):
         self.assertIn("create_credit_request", done.json()["tool_calls"])
         self.assertEqual([c[0] for c in self.gateway.calls], ["actions-create_credit_request"])
 
+    def test_chat_while_approval_pending_is_409_and_keeps_request(self):
+        self.script(call("create_credit_request", account_id="C-1001", requested_vnd=100_000_000, reason="Mở rộng"),
+                    AIMessage(content="Đã tạo yêu cầu R-9"))
+        thread = self.chat("analyst", "Tạo yêu cầu nâng hạn mức 100 triệu cho C-1001, lý do mở rộng").json()["thread_id"]
+        busy = self.client.post("/chat", json={"message": "Xin chào", "thread_id": thread}, headers=self.auth("analyst"))
+        self.assertEqual(busy.status_code, 409)
+        done = self.client.post("/chat/resume", json={"thread_id": thread, "approve": True}, headers=self.auth("analyst"))
+        self.assertEqual(done.json()["status"], "done")
+        self.assertEqual([c[0] for c in self.gateway.calls], ["actions-create_credit_request"])
+
     def test_resume_without_pending_is_409(self):
         self.script(AIMessage(content="Chào bạn"))
         thread = self.chat("analyst", "Chào").json()["thread_id"]
