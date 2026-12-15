@@ -178,9 +178,21 @@ chưa chạy trên DB LiteLLM thật. [scripts/llm_cost.py, tests/gateway]
 6. Chứng nhận contract chỉ gắn version Bronze, Silver đổi vẫn dùng lại → lưu fingerprint version mọi bảng Silver.
 7. Test trong image lỗi mount `/srv/tests` trong bind mount chỉ đọc → mount repo vào `/workspace:ro`.
 
+### Phần kiểm thử tích hợp `make test` (Cao Minh)
+
+1. **`make test` luôn rớt ở bước replay của `verify-cp3`.**
+   - *Triệu chứng:* hai lần chạy `make test-3x` đều dừng ở lượt 1 với `FAIL: Replay duplicated events or source is not idle`. Chạy riêng `make verify-cp3` thì đạt, như trong bằng chứng CP3 trước đó.
+   - *Nguyên nhân gốc:* `make test` chạy `verify` ngay trước `verify-cp3`. Bước kiểm tra CP2 trong `verify` sửa rồi khôi phục `credit_vnd` của khách C-1007, sinh 2 sự kiện CDC mới ở offset 202 và 203 của `vin.crm.accounts`. Ngay sau đó, bước replay gọi `bronze` khi DAG theo lịch chưa đọc 2 sự kiện này, nên đọc được 2 dòng thay vì 0. Sau khi DAG chạy, offset Bronze khớp với high watermark của cả ba topic, tức pipeline vẫn đúng, chỉ có bài kiểm tra bắt đầu khi nguồn chưa đứng yên. Lỗi lặp lại ở mọi lần chạy qua `make test`, trên mọi máy.
+   - *Cách sửa:* thêm `wait_idle()` vào `scripts/check_data.py`. Trước khi lấy mốc `/publication` và `/tables`, hàm chờ một lượt DAG `day28_cdc` bắt đầu sau thời điểm kiểm tra và kết thúc `success`, đồng thời không còn lượt nào `running` hay `queued`. Thời điểm mốc lấy từ đồng hồ Postgres để tránh lệch giờ giữa máy và container. Bước chờ mất 34–39 giây mỗi lượt. Sau khi sửa, ba lượt liên tiếp đều đạt 10/10 (mục 4).
+
+2. **`make up` báo `Seed changed` dù dữ liệu không đổi.**
+   - *Triệu chứng:* trên volume Postgres đã nạp từ trước, `make up` dừng với `RuntimeError: Seed changed. Use an empty lab volume or restore the original SEED.` Seed vẫn là 28.
+   - *Nguyên nhân gốc:* `scripts/runtime.py` so SHA256 của cả file `manifest.json` với checksum lưu trong `public.seed_info`. Volume này được nạp bằng `scripts/generate.py` bản `9d2e163`, bản này ghi `documents.json` và `manifest.json` theo kiểu xuống dòng của hệ điều hành, tức CRLF trên Windows. Bản `69eb5f1` chuyển sang ghi UTF-8 và LF, nên hash của `documents.json` đổi, kéo theo hash của manifest đổi. Đã chạy lại bản cũ với seed 28 ra đúng checksum đang lưu (`46ab005c…`), còn ba file CSV giống hệt từng byte giữa hai bản và 200/200 khách trong DB khớp với dữ liệu sinh lại.
+   - *Cách xử lý:* trên máy chạy kiểm thử, cập nhật checksum trong `public.seed_info` sang giá trị của manifest hiện tại (`28f7e8cf…`) thay vì xóa volume, để giữ trạng thái CP3. Chưa sửa trong code. Bản clone sạch không gặp lỗi này vì volume trống, nhưng ai đã nạp dữ liệu bằng bản cũ trên Windows sẽ gặp lại. Cách sửa triệt để là chỉ so hash của ba file CSV được nạp vào Postgres, không so hash của tài liệu.
+
 ### Phần platform, gateway, agent
 
-_[CHƯA CÓ: Đức Minh, Vinh, Cao Minh điền mỗi người ít nhất 2 lỗi thật của phần mình, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
+_[CHƯA CÓ: Đức Minh, Vinh điền mỗi người ít nhất 2 lỗi thật của phần mình; Cao Minh bổ sung lỗi thật của agent-api và sandbox nếu có, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
