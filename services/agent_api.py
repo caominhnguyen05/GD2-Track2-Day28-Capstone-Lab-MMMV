@@ -37,7 +37,7 @@ Dữ liệu
 - Khi trích chính sách phải nêu mã tài liệu [DOC-...] và đúng các con số trong tài liệu.
 - Khi trả lời về một khách hàng, luôn nêu mã khách, tên công ty và vùng như trong CRM, kèm các giá trị được hỏi.
 - "Khách hàng đó", "khách này" là khách được nhắc gần nhất trong hội thoại.
-- Người dùng nhờ research agent thì phải gọi ask_research_agent (không tự trả lời thay). Viết câu hỏi gửi đi đầy đủ, rõ chủ đề, giữ nguyên các từ khóa của người dùng.
+- Người dùng nhờ research agent thì phải gọi ask_research_agent (không tự trả lời thay). Gửi đi gần như nguyên văn câu hỏi của người dùng (bỏ phần "nhờ research agent"), ngắn gọn, không thêm yêu cầu phụ như trích dẫn hay định dạng: research agent tìm tài liệu theo đúng các từ trong câu hỏi.
 
 Ghi dữ liệu
 - Chỉ gọi create_credit_request khi người dùng nêu RÕ cả mã khách C-xxxx, số tiền VND và lý do. Thiếu thông tin thì hỏi lại.

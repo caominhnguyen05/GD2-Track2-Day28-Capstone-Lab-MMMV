@@ -136,6 +136,8 @@ class Prompt(unittest.TestCase):
 
     def test_prompt_routes_research_requests_to_research_agent(self):
         self.assertIn("nhờ research agent thì phải gọi ask_research_agent", agent_api.SYSTEM_PROMPT)
+        self.assertIn("gần như nguyên văn câu hỏi của người dùng", agent_api.SYSTEM_PROMPT)
+        self.assertNotIn("Viết câu hỏi gửi đi đầy đủ", agent_api.SYSTEM_PROMPT)
 
 
 class ToolsAndOps(ApiCase):
