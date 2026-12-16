@@ -35,7 +35,7 @@ def render(rows: list[tuple]) -> str:
     for service, model, call_type, n, p, c, spend, budget, zero in rows:
         total += float(spend)
         out.append(f"| {service} | {model} | {call_type} | {n} | {p} | {c} | {float(spend):.4f} | {float(budget):.2f} |")
-        if zero and call_type not in ("embedding", "aembedding"):
+        if int(zero or 0) and call_type not in ("embedding", "aembedding"):  # psql trả chuỗi, "0" vẫn truthy
             warn.append(f"{service}/{model}: {zero} lượt có token nhưng spend = 0")
     out.append(f"| **Tổng** | | | {sum(int(r[3]) for r in rows)} | {sum(int(r[4]) for r in rows)} | "
                f"{sum(int(r[5]) for r in rows)} | **{total:.4f}** | |")

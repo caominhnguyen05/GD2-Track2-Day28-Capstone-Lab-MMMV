@@ -250,3 +250,6 @@ def test_llm_cost_query_and_report():
     text = llm_cost.render(rows)
     assert "**0.5300**" in text and "CẢNH BÁO" in text and "agent-api/gpt-y" in text   # spend = 0 của llm bị cảnh báo
     assert "embed" in text and "pipeline/embed" not in text                           # embedding spend 0 là bình thường
+    # fetch() đọc từ psql nên mọi cột là chuỗi; "0" lượt spend = 0 không được cảnh báo.
+    as_text = [tuple(str(v) for v in ("agent-api", "gpt-x", "acompletion", 3, 300, 70, 0.03, 1.0, 0))]
+    assert "CẢNH BÁO" not in llm_cost.render(as_text)
