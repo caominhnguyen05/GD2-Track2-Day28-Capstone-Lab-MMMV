@@ -16,8 +16,10 @@ groups:
         labels: {severity: page}
         annotations: {summary: "p95 độ trễ chat trên 20 giây"}
       # Nhịp tim bước bronze (Airflow gọi mỗi phút), không dùng "lần publish cuối": Gold chỉ đổi khi nguồn đổi.
+      # absent_over_time thay cho absent: counter chỉ có sau lần bronze đầu, nên absent() báo sai sau mỗi lần
+      # pipeline khởi động lại hoặc lúc pipeline down (đã có ScrapeDown). Chỉ báo khi 15 phút không có mẫu nào.
       - alert: PipelineStalled
-        expr: sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])) == 0 or absent(day28_pipeline_steps_total{step="bronze",outcome="ok"})
+        expr: sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])) == 0 or absent_over_time(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])
         for: 1m
         labels: {severity: page}
         annotations: {summary: "Bước bronze không chạy thành công trong 15 phút"}
