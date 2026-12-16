@@ -1,4 +1,6 @@
-2026-12-15T15:15:01+00:00
+2026-12-16T09:00:28+00:00
+Container vin-day28-pipeline-run-e92fa7593595 Creating 
+ Container vin-day28-pipeline-run-e92fa7593595 Created 
 /usr/local/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
   from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 test_private_and_stable (test_cp12.Credentials.test_private_and_stable) ... ok
@@ -20,6 +22,7 @@ test_prompt_routes_research_requests_to_research_agent (test_cp5_api.Prompt.test
 test_metrics_exposes_names (test_cp5_api.ToolsAndOps.test_metrics_exposes_names) ... ok
 test_sandbox_probe (test_cp5_api.ToolsAndOps.test_sandbox_probe) ... ok
 test_tools_call_rules (test_cp5_api.ToolsAndOps.test_tools_call_rules) ... ok
+test_tools_call_run_python_validates_code_length (test_cp5_api.ToolsAndOps.test_tools_call_run_python_validates_code_length) ... ok
 test_run_rejects_bad_token_and_size (test_cp5_sandbox.Api.test_run_rejects_bad_token_and_size) ... ok
 test_run_returns_result (test_cp5_sandbox.Api.test_run_returns_result) ... ok
 test_execute_ok (test_cp5_sandbox.Execute.test_execute_ok) ... ok
@@ -34,6 +37,8 @@ test_rejection_writes_nothing (test_cp5_tools.Approval.test_rejection_writes_not
 test_viewer_cannot_request_credit_or_research (test_cp5_tools.Approval.test_viewer_cannot_request_credit_or_research) ... ok
 test_research_answer_passed_through (test_cp5_tools.Extras.test_research_answer_passed_through) ... ok
 test_research_unavailable_reports_error (test_cp5_tools.Extras.test_research_unavailable_reports_error) ... ok
+test_run_python_rejects_empty_or_too_long_code_without_calling_sandbox (test_cp5_tools.Extras.test_run_python_rejects_empty_or_too_long_code_without_calling_sandbox) ... ok
+test_run_python_reports_sandbox_rejection_not_outage (test_cp5_tools.Extras.test_run_python_reports_sandbox_rejection_not_outage) ... ok
 test_run_python_returns_sandbox_result (test_cp5_tools.Extras.test_run_python_returns_sandbox_result) ... ok
 test_allowed_tool_calls_gateway_with_full_name (test_cp5_tools.McpTools.test_allowed_tool_calls_gateway_with_full_name) ... ok
 test_call_truncates_long_results (test_cp5_tools.McpTools.test_call_truncates_long_results) ... ok
@@ -62,14 +67,16 @@ ok
 test_out_of_order_embeddings_are_aligned_by_index (test_pipeline.EmbeddingRegression.test_out_of_order_embeddings_are_aligned_by_index) ... ok
 test_contract_rejects_nulls_and_blocks_previous_validation (test_pipeline.PipelineRegression.test_contract_rejects_nulls_and_blocks_previous_validation) ... ok
 test_document_removal_sends_stale_point_to_qdrant_delete (test_pipeline.PipelineRegression.test_document_removal_sends_stale_point_to_qdrant_delete) ... ok
+test_document_source_survives_brief_absence_during_atomic_replace (test_pipeline.PipelineRegression.test_document_source_survives_brief_absence_during_atomic_replace) ... ok
 test_duplicate_document_ids_are_rejected_instead_of_dropped (test_pipeline.PipelineRegression.test_duplicate_document_ids_are_rejected_instead_of_dropped) ... ok
 test_empty_documents_have_schema_and_fail_contract_cleanly (test_pipeline.PipelineRegression.test_empty_documents_have_schema_and_fail_contract_cleanly) ... ok
 test_gold_totals_counts_and_customer_without_transactions (test_pipeline.PipelineRegression.test_gold_totals_counts_and_customer_without_transactions) ... ok
 test_lineage_identifies_datasets_versions_and_facet_metadata (test_pipeline.PipelineRegression.test_lineage_identifies_datasets_versions_and_facet_metadata) ... ok
+test_missing_document_source_still_fails_after_bounded_wait (test_pipeline.PipelineRegression.test_missing_document_source_still_fails_after_bounded_wait) ... ok
 test_reverting_document_revision_does_not_duplicate_bronze (test_pipeline.PipelineRegression.test_reverting_document_revision_does_not_duplicate_bronze) ... ok
 
 ----------------------------------------------------------------------
-Ran 60 tests in 3.234s
+Ran 65 tests in 1.529s
 
 OK
 skipped=0

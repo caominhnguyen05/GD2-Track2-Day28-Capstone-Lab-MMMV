@@ -1,0 +1,29 @@
+2026-12-16T09:08:39+00:00
+Prometheus 10/10 targets up: agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner
+SLO rules loaded: 7 rules, alerts ['ChatAvailabilityLow', 'ChatLatencyHigh', 'PipelineErrors', 'PipelineStalled', 'ScrapeDown']
+Grafana panels 15, with data 15
+Langfuse trace agent-chat sessionId=analyst:obs-1797412119 spans=['CHAT', 'TOOL get_lineage', 'TOOL query_gold', 'TOOL read_crm']
+Langfuse has LiteLLM trace litellm-acompletion
+pipeline stopped: ScrapeDown{job=pipeline} firing
+pipeline restarted: ScrapeDown cleared
+PASS
+
+## Thời điểm alert chuyển trạng thái (truy vấn ALERTS trên Prometheus, bước 5 giây)
+Lượt verify-cp6 thứ nhất (luật PipelineStalled cũ dùng absent()):
+  pipeline dừng ~09:06:08 UTC -> ScrapeDown{job=pipeline} pending 09:06:13, firing 09:07:13; bật lại -> hết sau 09:07:18
+  PipelineStalled pending 09:06:13, firing 09:07:13-09:07:28: BÁO SAI (bronze vẫn chạy mỗi phút trước khi dừng). Đã sửa luật.
+Lượt verify-cp6 thứ hai (luật mới absent_over_time, nạp lúc ~09:08 bằng /-/reload):
+  pipeline dừng ~09:09:08 UTC -> ScrapeDown{job=pipeline} pending 09:09:13, firing 09:10:23; bật lại -> hết sau 09:10:28
+  PipelineStalled: không pending, không firing.
+PipelineErrors firing 09:03:38-09:12:58 UTC: đúng, mỗi lượt make test cố ý tạo contract 422 (lần cuối 09:03:03), tự hết sau 10 phút.
+ScrapeDown{job=agent-api} chỉ pending 09:05:13-09:05:18 (case 6 restart agent-api, <1 phút) -> không firing, đúng 'for: 1m'.
+
+Theo dõi sau lượt thứ hai (curl /api/v1/alerts):
+  09:11:14 [PipelineErrors firing]  09:12:00 [PipelineErrors firing]  09:12:45 [PipelineErrors firing]  09:13:30 [] (không alert nào)
+
+## Unit test luật SLO: promtool test rules observability/prometheus/slo_test.yaml
+  SUCCESS
+
+(Luật cũ rớt đúng ca 'pipeline down 3 phút rồi khởi động lại': PipelineStalled firing ở phút 12.)
+
+Ảnh: submission/images/grafana-day28.png, submission/images/langfuse-trace-agent-chat.png, submission/images/langfuse-traces.png

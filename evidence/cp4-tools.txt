@@ -1,4 +1,4 @@
-2026-12-15T14:33:48+00:00
+2026-12-16T09:04:16+00:00
 port=28112, tools=['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage'], error=None
 port=28113, tools=['search_documents', 'get_document'], error=None
 port=28114, tools=['create_credit_request'], error=None
@@ -31,6 +31,6 @@ Từ chối: vượt 5.000.000.000 VND, khách không tồn tại
 Đã xóa dòng ERP thử nghiệm
 A2A agent card: 200 không cần token
 A2A POST thiếu/sai token: 401
-A2A: completed, sources=DOC-CREDIT-02,DOC-CREDIT-06,DOC-CREDIT-01,DOC-CREDIT-03, trích dẫn [DOC-...] có
+A2A: completed, sources=DOC-CREDIT-02,DOC-CREDIT-01,DOC-CREDIT-06,DOC-CREDIT-03, trích dẫn [DOC-...] có
 A2A không tạo yêu cầu hạn mức nào
 PASS

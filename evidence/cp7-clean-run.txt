@@ -1,0 +1,117 @@
+# CP7 clean run: clone công khai, volume trống, máy tích hợp của Đức Minh
+Thời điểm ghi: 2026-12-16T08:33:41Z
+Clone: https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV.git @ 32da8d1 (main), không đăng nhập GitHub
+Trước đó: docker compose --profile observability down -v --rmi local (0 volume vin-day28 còn lại)
+Máy: Apple M5, 24 GiB RAM, macOS 27.2.1, arm64
+Docker: 29.9.2 Docker Desktop aarch64, 8 CPU, 14636363776 B, runtime sandbox runc (không có runsc)
+Python: Python 3.11.18
+
+## make up (bản clone, chỉ thêm .llm.env)
+make up start 2026-12-16T08:26:07Z
+Local configuration ready (0600). Provider key: configured
+Seed loaded: 28 [200, 2000, 300]
+S3 buckets: ['artifacts', 'lake', 'langfuse']
+agent-api: llm, budget USD 1.00
+research-agent: llm, budget USD 0.50
+pipeline: embed, budget USD 0.25
+mcp-knowledge: embed, budget USD 0.25
+CP1-CP5 services ready. Run make test. Observability (CP6): make obs.
+make up  2.77s user 1.28s system 2% cpu 2:20.55 total
+exit 0 at 2026-12-16T08:28:28Z
+
+## make obs
+make obs start 2026-12-16T08:28:36Z
+container vin-day28-langfuse-web-1 is unhealthy
+make: *** [obs] Error 1
+make obs  0.46s user 0.20s system 0% cpu 3:57.19 total
+exit 2 at 2026-12-16T08:32:33Z
+make obs (after HOSTNAME fix) start 2026-12-16T08:32:51Z
+make obs  0.09s user 0.03s system 1% cpu 10.088 total
+exit 0 at 2026-12-16T08:33:01Z
+make obs (HOSTNAME in shared langfuse env + worker healthcheck) start 2026-12-16T08:33:20Z
+make obs  0.09s user 0.04s system 1% cpu 9.529 total
+exit 0 at 2026-12-16T08:33:29Z
+Lần 1 rớt: langfuse-web unhealthy (Next.js nghe trên HOSTNAME = ID container, healthcheck 127.0.0.1 bị từ chối).
+Sửa compose.yaml: HOSTNAME=0.0.0.0 cho langfuse web/worker, thêm healthcheck cho langfuse-worker. Lần 3 đạt.
+
+## docker compose ps -a
+SERVICE           IMAGE                                           STATUS                     PORTS
+agent-api         vin-day28-services:local                        Up 5 minutes (healthy)     127.0.0.1:28101->8000/tcp
+airflow           apache/airflow:2.11.1-python3.11                Up 5 minutes (healthy)     127.0.0.1:28102->8080/tcp
+clickhouse        clickhouse/clickhouse-server:25.8.33.6-alpine   Up 5 minutes (healthy)     8123/tcp, 9000/tcp, 9009/tcp
+connect           quay.io/debezium/connect:3.2.0.Final            Up 6 minutes (healthy)     127.0.0.1:28115->8083/tcp
+grafana           grafana/grafana:12.1.1                          Up 4 minutes (healthy)     127.0.0.1:28105->3000/tcp
+kafka             apache/kafka:3.9.1                              Up 7 minutes (healthy)     9092/tcp
+langfuse-web      langfuse/langfuse:3.227.1                       Up 45 seconds (healthy)    127.0.0.1:28109->3000/tcp
+langfuse-worker   langfuse/langfuse-worker:3.227.1                Up 17 seconds (healthy)    3030/tcp
+litellm           ghcr.io/berriai/litellm:v1.111.0                Up 6 minutes (healthy)     127.0.0.1:28108->4000/tcp
+mcp-actions       vin-day28-services:local                        Up 5 minutes (healthy)     127.0.0.1:28114->8000/tcp
+mcp-data          vin-day28-services:local                        Up 5 minutes (healthy)     127.0.0.1:28112->8000/tcp
+mcp-knowledge     vin-day28-services:local                        Up 5 minutes (healthy)     127.0.0.1:28113->8000/tcp
+minio             rustfs/rustfs:1.0.0-alpha.83                    Up 7 minutes (healthy)     127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+pipeline          vin-day28-services:local                        Up 5 minutes (healthy)     127.0.0.1:28116->8000/tcp
+postgres          pgvector/pgvector:0.8.7-pg16                    Up 7 minutes (healthy)     5432/tcp
+prometheus        prom/prometheus:v3.5.0                          Up 5 minutes (healthy)     127.0.0.1:28106->9090/tcp
+qdrant            qdrant/qdrant:v1.20.3                           Up 7 minutes (healthy)     127.0.0.1:28107->6333/tcp
+redis             redis:7.2.11-alpine                             Up 5 minutes (healthy)     6379/tcp
+register-cdc      python:3.11-slim                                Exited (0) 6 minutes ago   
+research-agent    vin-day28-services:local                        Up 5 minutes (healthy)     127.0.0.1:28111->8000/tcp
+sandbox-runner    vin-day28-services:local                        Up 5 minutes (healthy)     
+scheduler         apache/airflow:2.11.1-python3.11                Up 5 minutes (healthy)     8080/tcp
+vllm-embedding    vin-day28-embedding:local                       Up 5 minutes (healthy)     
+
+healthy: 22/22 chạy lâu dài; register-cdc: exit 0
+
+## docker stats --no-stream
+NAME                          CPU %     MEM USAGE / LIMIT     MEM %
+vin-day28-agent-api-1         0.17%     127.9MiB / 512MiB     24.98%
+vin-day28-airflow-1           0.12%     1.049GiB / 1.27GiB    82.66%
+vin-day28-clickhouse-1        5.27%     1.648GiB / 2GiB       82.38%
+vin-day28-connect-1           0.99%     662.3MiB / 1.27GiB    50.94%
+vin-day28-grafana-1           0.17%     394.2MiB / 512MiB     77.00%
+vin-day28-kafka-1             1.55%     309.5MiB / 1.172GiB   25.79%
+vin-day28-langfuse-web-1      0.74%     1.252GiB / 3GiB       41.72%
+vin-day28-langfuse-worker-1   1.70%     329.2MiB / 1.465GiB   21.95%
+vin-day28-litellm-1           0.20%     1.311GiB / 2GiB       65.57%
+vin-day28-mcp-actions-1       9.94%     68.38MiB / 384MiB     17.81%
+vin-day28-mcp-data-1          9.63%     69.05MiB / 384MiB     17.98%
+vin-day28-mcp-knowledge-1     0.24%     55.56MiB / 384MiB     14.47%
+vin-day28-minio-1             0.05%     112.4MiB / 800MiB     14.05%
+vin-day28-pipeline-1          10.60%    231.8MiB / 1.465GiB   15.45%
+vin-day28-postgres-1          0.69%     223.3MiB / 1GiB       21.81%
+vin-day28-prometheus-1        0.06%     145.9MiB / 512MiB     28.50%
+vin-day28-qdrant-1            0.10%     241.3MiB / 1GiB       23.57%
+vin-day28-redis-1             0.33%     12.18MiB / 256MiB     4.76%
+vin-day28-research-agent-1    0.19%     55.97MiB / 384MiB     14.58%
+vin-day28-sandbox-runner-1    8.89%     55.74MiB / 384MiB     14.52%
+vin-day28-scheduler-1         2.81%     411.3MiB / 1.562GiB   25.71%
+vin-day28-vllm-embedding-1    3.26%     494.4MiB / 1.27GiB    38.03%
+
+## Chạy lại make up trên hệ đang chạy (sau 1 lượt chat thật, thread cp7-idem)
+Trước:
+  env sha256: e56e5741918d0042
+  crm.accounts=200
+  erp.orders=2000
+  erp.credit_requests=300
+  checkpoints=5
+  publication: {'gold_version': 0}
+make up (rerun) start 2026-12-16T08:34:09Z
+Seed already loaded. Preserving CRM/ERP changes.
+make up  1.02s user 0.43s system 22% cpu 6.524 total
+exit 0 at 2026-12-16T08:34:15Z
+Sau: giống hệt (diff rỗng): hash .env không đổi, không nhân đôi dòng nguồn, checkpoint giữ 5, Gold giữ version
+healthy sau khi chạy lại: 22/22
+
+## make stop rồi make up, make obs
+make stop 2026-12-16T08:34:44Z
+exit 0
+make up after stop 2026-12-16T08:34:49Z
+container "72580b2a85a3c4e736f43522bcff935a4150fbccd86d12e5c1baee27f057d6ce" exited with status code 0
+Seed already loaded. Preserving CRM/ERP changes.
+make up  1.08s user 0.47s system 3% cpu 46.189 total
+exit 0
+make obs  0.10s user 0.04s system 7% cpu 1.741 total
+obs exit 0 at 2026-12-16T08:35:37Z
+Sau: giống hệt trạng thái trước (diff rỗng), 22/22 healthy.
+Hỏi tiếp trong thread cp7-idem: agent nhắc đúng câu hỏi trước (C-1001), trả C-1007 đúng CRM 1.255.000.000 VND; thread 5 -> 10 message.
+Ghi chú: make stop chỉ dừng service lõi; nhóm observability (profile) vẫn chạy, make obs xác nhận healthy.
