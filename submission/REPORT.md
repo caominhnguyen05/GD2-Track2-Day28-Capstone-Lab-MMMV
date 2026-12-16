@@ -617,5 +617,3 @@ Các commit này được đẩy thẳng lên `main` (nằm trên first-parent c
 | Tào Quang Vinh | 8 | |
 | Trần Đình Nhật Minh | 6 | |
 | Haiduongcable | 7 | commit của repo khởi đầu do giảng viên cung cấp (14–15/12), không phải thành viên nhóm |
-
-Khớp với bốn người trong [TEAM.md](../TEAM.md). Cả 11 PR (#1–#11) đều không có review trên GitHub và do chính tác giả merge (kiểm bằng `gh pr list`).
