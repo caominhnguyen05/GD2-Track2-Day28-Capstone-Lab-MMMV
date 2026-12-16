@@ -12,12 +12,12 @@
 |---|---|---|---|---|---|
 | ☑ | [CP0](#cp0) | Cả nhóm | Cả nhóm | Máy, repo, phân công và khóa sẵn sàng | `TEAM.md` ở gốc repo |
 | ☑ | [CP1](#cp1) | Platform | Đức Minh · [PR #1](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/1) | Core sẵn sàng, chat được, vector 384 chiều | [cp1-core.txt](evidence/cp1-core.txt) |
-| ☑ | [CP2](#cp2) | Data | — | Seed lặp lại được, thay đổi CRM tới Kafka | [cp2-cdc.txt](evidence/cp2-cdc.txt) |
+| ☑ | [CP2](#cp2) | Data | Nhật Minh (bộ sinh dữ liệu) · Đức Minh (Postgres, CDC) · [PR #1](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/1), [PR #2](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/2) | Seed lặp lại được, thay đổi CRM tới Kafka | [cp2-cdc.txt](evidence/cp2-cdc.txt) |
 | ☑ | [CP3](#cp3) | Data | Nhật Minh · [PR #2](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/2) | Gold đúng, chặn dữ liệu lỗi, tìm được tài liệu | [cp3-lakehouse.txt](evidence/cp3-lakehouse.txt), [data-handoff-live.txt](evidence/data-handoff-live.txt) |
-| ☑ | [CP4](#cp4) | Gateway/Tools | Vinh (đã vào `main`, không qua PR riêng) | 3 MCP, JWT hai lớp, A2A đúng quyền | `cp4-tools.txt` |
+| ☑ | [CP4](#cp4) | Gateway/Tools | Vinh (đã vào `main`, không qua PR riêng) | 3 MCP, JWT hai lớp, A2A đúng quyền | [cp4-tools.txt](evidence/cp4-tools.txt), [cp4-gateway-isolated.txt](evidence/cp4-gateway-isolated.txt) |
 | ☑ | [CP5](#cp5) | Agent | Cao Minh · [PR #3](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/3) | Duyệt trước khi ghi, nhớ sau restart, sandbox cách ly | [cp5-agent.txt](evidence/cp5-agent.txt), [cp5-sandbox-limits.txt](evidence/cp5-sandbox-limits.txt), [cp5-case4-crm-unchanged.txt](evidence/cp5-case4-crm-unchanged.txt) |
-| ☑ | [CP6](#cp6) | Observability | Đức Minh · nhánh `platform/cp6-cp7-report` | 10/10 target, ≥12 panel, trace và alert hoạt động | [cp6-observability.txt](evidence/cp6-observability.txt), [ảnh](submission/images/) |
-| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo, `make demo`, kiểm trace) · còn merge PR vào `main`, nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
+| ☑ | [CP6](#cp6) | Observability | Đức Minh · [PR #11](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/11) | 10/10 target, ≥12 panel, trace và alert hoạt động | [cp6-observability.txt](evidence/cp6-observability.txt), [ảnh](submission/images/) |
+| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo, `make demo`, kiểm trace) · [PR #11](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/11) đã vào `main`; còn nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
 
 **Thứ tự làm** — Sau CP0, viết bộ sinh dữ liệu CP2 trong lúc dựng CP1. Khi core và CDC chạy, làm CP3 và CP4 song song, sau đó tích hợp CP5. Gắn metrics của CP6 và viết [10 ca kiểm thử](#tests) ngay khi từng API sẵn sàng. Chốt CP7 trên máy chạy đủ hệ thống.
 

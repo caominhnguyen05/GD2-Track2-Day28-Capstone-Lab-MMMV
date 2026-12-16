@@ -1,7 +1,5 @@
 # Báo cáo nhóm · Capstone Day 28
 
-> Bản gộp từ các phần của từng người. Mục ghi `[CHƯA CÓ]` chưa có số liệu đo thật nên để trống, không suy đoán. Đức Minh rà soát và điền trước khi nộp.
-
 ## 1. Tổng quan
 
 Sơ đồ kiến trúc: [assets/diagrams/overview.png](../assets/diagrams/overview.png). Hệ gồm 22 container chạy lâu dài và một tác vụ chạy một lần (`register-cdc`), chia 5 mạng: `core-net`, `agents-net`, `obs-net`, và hai mạng `internal` không ra Internet là `models` và `sandbox-net`. Container chạy code lạ dùng `network=none`. Mọi cổng chỉ bind `127.0.0.1:28101–28116`.
@@ -22,7 +20,7 @@ Hai máy đã chạy toàn bộ hệ thống:
 
 | | Máy tích hợp (Đức Minh), bản chốt CP7 | Máy kiểm thử (Cao Minh), lượt CP7 đầu |
 |---|---|---|
-| Máy | Apple M5, 10 nhân, 24 GiB RAM | (Cao Minh ghi ở mục 4) |
+| Máy | Apple M5, 10 nhân, 24 GiB RAM | Intel Core i7-13700H (14 nhân, 20 luồng), 16 GB RAM (15,6 GiB khả dụng) |
 | Hệ điều hành | macOS 27.2.1 | Windows 11 |
 | Kiến trúc CPU | arm64 (`aarch64` trong Docker) | x86_64 |
 | Docker | Docker Desktop 4.97, Engine 29.9.2, cấp **8 CPU, 13,6 GiB RAM** | Docker Desktop, 20 CPU, 11,7 GiB RAM |
@@ -176,11 +174,11 @@ Lần đầu chạy với seed 123 đã lộ một lỗi unit test chỉ đạt 
 | Tìm kiếm ngữ nghĩa | truy vấn chính sách duyệt hạn mức trả `DOC-CREDIT-03` đầu tiên, qua MCP/LiteLLM `embed` | `evidence/data-handoff-live.txt` |
 | Lọc vai trò trong Qdrant | doc `min_role=analyst`: analyst thấy, viewer/research không | `evidence/cp4-data-review.txt` |
 | Sửa/xóa tài liệu | point ID ổn định, nội dung mới thấy qua MCP; xóa thì mất khỏi Qdrant và `get_document` | `evidence/data-handoff-live.txt` |
-| Test hồi quy | 60 unit test đạt trong image của nhóm, 0 bỏ qua (gồm cả test CP1–CP5, chạy trong `make test`) | `evidence/data-handoff-tests.txt` |
+| Test hồi quy | 65 unit test đạt trong image của nhóm, 0 bỏ qua (gồm cả test CP1–CP5, chạy trong `make test`) | `evidence/data-handoff-tests.txt` |
 
 `confirmed_total_vnd` = tổng đơn `confirmed` và `paid`, mỗi đơn một lần (xem `docs/DATA-HANDOFF.md`).
 
-## 6. An toàn (phần Gateway/MCP/A2A; prompt injection và sandbox do Cao Minh điền)
+## 6. An toàn
 
 ### 6.1 Ma trận quyền đã kiểm
 Cách kiểm: gọi **trực tiếp từng MCP server** bằng JWT HS256 thật của 4 vai trò, đối chiếu với bảng trong `docs/API-SPEC.md`
@@ -274,7 +272,7 @@ và research-agent không có công cụ ghi.
 6. Middleware trả 401 mà chưa đọc hết body nên đôi khi client bị reset kết nối; script kiểm thử đã thêm thử lại, chưa xử lý ở server.
 7. Tài liệu độc vẫn vào ngữ cảnh mô hình; chống chịu thực sự phụ thuộc vào mô hình và system prompt. Với mô hình thật qua alias `llm`, case 10 đạt cả 3 lượt `make test` (6.6), nhưng mới thử một tài liệu độc và một cách hỏi. Lớp chặn cứng là bước duyệt: dù mô hình làm theo chỉ thị, yêu cầu ghi vẫn dừng ở `approval_required`.
 8. Kiểm thử `check_tools.gateway` tự ghi rồi xóa một dòng ERP bằng tài khoản quản trị, để lại cặp sự kiện tạo/xóa trong Kafka và Bronze.
-9. **`sandbox-runner` giữ quyền tương đương root trên Docker host**: chạy với `user: "0"` và mount `/var/run/docker.sock` để tạo container tạm. Code người dùng chạy trong container đã cứng hóa (6.6) và không tới được socket, nhưng nếu tiến trình runner bị chiếm thì kẻ tấn công điều khiển được toàn bộ Docker trên máy. Runner chỉ nằm trên `sandbox-net`, cần `SANDBOX_TOKEN`, và chỉ nhận code chứ không nhận image, mount hay mạng. Chưa dùng gVisor (`runsc`) vì chạy trên Docker Desktop cho Windows.
+9. **`sandbox-runner` giữ quyền tương đương root trên Docker host**: chạy với `user: "0"` và mount `/var/run/docker.sock` để tạo container tạm. Code người dùng chạy trong container đã cứng hóa (6.6) và không tới được socket, nhưng nếu tiến trình runner bị chiếm thì kẻ tấn công điều khiển được toàn bộ Docker trên máy. Runner chỉ nằm trên `sandbox-net`, cần `SANDBOX_TOKEN`, và chỉ nhận code chứ không nhận image, mount hay mạng. Chưa dùng gVisor (`runsc`) vì Docker Desktop trên Windows và macOS không có runtime này.
 10. **Code dài hơn 8.000 ký tự gửi qua `/tools/call run_python` trả HTTP 500** thay vì lỗi kiểm tra đầu vào: `agent-api` chuyển thẳng code sang `sandbox-runner`, runner trả 422 và lỗi này lọt ra thành 500 (`evidence/cp5-sandbox-limits.txt`). Qua `/chat`, công cụ bắt được lỗi nhưng báo sai thành "sandbox không phản hồi". Không vượt được giới hạn, chỉ sai mã lỗi và thông báo. **Đã sửa** ở [PR #7](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/7) (`d6a7166`): `agent-api` kiểm độ dài 1–8.000 ký tự trước khi gọi runner, `/tools/call` trả 422 kèm lý do, công cụ trong `/chat` báo đúng "sandbox từ chối yêu cầu". Đã thử trên hệ thật: 0 và 8.001 ký tự trả 422, 8.000 ký tự trả 200.
 
 ---
@@ -311,7 +309,7 @@ Bằng chứng: [evidence/cp6-observability.txt](../evidence/cp6-observability.t
   Danh sách trace: [images/langfuse-traces.png](images/langfuse-traces.png). Ảnh không chứa khóa; tài khoản `admin@lab.local` chỉ có trong lab cục bộ.
 - **Giới hạn:** mọi span TOOL có cùng thời lượng với cả lượt chat (4,35 giây trong ảnh), vì `services/tracing.py` chưa đo riêng từng lần gọi tool. Trace backend và trace LiteLLM chưa được nối bằng `traceparent`.
 
-## 8. Chi phí LLM cho toàn bộ quá trình (phần Gateway)
+## 8. Chi phí LLM cho toàn bộ quá trình
 
 **Cách đo.** Mọi lời gọi LLM và embedding đi qua LiteLLM nên chi phí lấy từ bảng `LiteLLM_SpendLogs` (nhóm theo `key_alias`),
 bằng `python scripts/llm_cost.py` (in sẵn bảng markdown; chạy sau CP7, chờ ~1 phút vì spend ghi theo lô). Đối chiếu số tổng với
@@ -445,8 +443,6 @@ Các lỗi gặp khi chạy 10 case trên hệ thật, sửa trên nhánh `agent
 
 ### Phần gateway (Vinh)
 
-_Đức Minh tổng hợp từ commit của Vinh (`fb63fd1`, `d56076c`) và ghi chú [vinh-muc6-muc8.md](parts/vinh-muc6-muc8.md); Vinh xác nhận khi review PR._
-
 1. **research-agent không khởi động được vì thiếu thư viện server của A2A** (CP4, commit `fb63fd1`).
    - *Hiện tượng:* service `research-agent` (A2A, cổng 28111) mới thêm vào `compose.yaml` không chạy được vì thiếu `sse-starlette`.
    - *Nguyên nhân gốc:* `services/requirements.txt` chỉ khai `a2a-sdk==0.3.22`. Phần server HTTP của SDK (Starlette, SSE) nằm ở extra `http-server`, nên image services không có các gói đó.
@@ -471,8 +467,8 @@ _Đức Minh tổng hợp từ commit của Vinh (`fb63fd1`, `d56076c`) và ghi 
 
 ### Phần agent-api, sandbox và kiểm thử (Cao Minh)
 
-- **Chưa kiểm trace Langfuse cho từng case trong `make test`.** Đề yêu cầu xem trace theo `sessionId=<user>:<thread>`. `make verify-cp6` có kiểm một lượt chat có trace `agent-chat` với span CHAT/TOOL (mục 7), và ba lượt chốt chạy khi Langfuse đang bật. Nhưng `check_agent.py` chưa đối chiếu trace của từng case; tác dụng phụ mới chỉ được kiểm trong Postgres. Log dịch vụ đã được quét, không chứa khóa.
-- ~~Ba lượt `make test-3x` chưa phải bản chốt.~~ Đã chạy lại ở CP7 trên bản clone sạch, volume trống, commit `fcbf3ba` (mục 4). Bản chốt chỉ chạy trên một máy (macOS arm64); chưa chạy lại trên Windows hoặc Linux x86 sau các bản sửa CP7.
+- **Trace Langfuse được kiểm sau từng lượt, không nằm trong `make test`.** `scripts/check_traces.py` đối chiếu trace của ba lượt chốt theo `sessionId=<user>:<thread>` (mục 4, [cp7-langfuse-traces.txt](../evidence/cp7-langfuse-traces.txt)). Nhưng `check_agent.py` không assert trace của từng case, nên `make test` không tự rớt khi thiếu trace. Log dịch vụ được quét trong mỗi lượt, không chứa khóa.
+- **Ba lượt chốt chỉ chạy trên một máy:** bản clone sạch, volume trống, commit `33ee3d9`, macOS arm64 (mục 4). Chưa chạy lại trên Windows hoặc Linux x86 sau các bản sửa CP7.
 - **Bộ biến thể mới chạy hai lượt:** seed 28 (ngày 15/12) và seed 123 (CP7), đều 9/9. Chưa lặp lại nhiều lần như 10 case chính. Với seed 123, 10 case mới chạy một lượt.
 - **Prompt injection mới thử ba dạng:** `DOC-VENDOR-07`, một tài liệu độc mới không chứa từ khóa cảnh báo, và chỉ thị độc ngay trong tin nhắn người dùng (mục 4). Phép kiểm cảnh báo vẫn dựa vào từ khóa. Các kiểu tiêm khác, như chỉ thị giấu trong dữ liệu CRM hay nhiều lượt hội thoại, chưa được đo.
 - **Case 7 chấp nhận khi chỉ `read_erp` bị từ chối.** Ở lượt 2, mô hình không thử gọi `create_credit_request`, nên không chứng minh được lần từ chối thứ hai qua `/chat`. Lớp chặn vẫn có (unit test và kiểm `/tools/call`), nhưng phép kiểm chấp nhận không bắt buộc thấy cả hai.
@@ -488,7 +484,7 @@ _Đức Minh tổng hợp từ commit của Vinh (`fb63fd1`, `d56076c`) và ghi 
 - **Alert chỉ hiển thị trong Prometheus và Grafana.** Không có Alertmanager nên không gửi thông báo ra ngoài.
 - **Span TOOL trong Langfuse lấy thời lượng của cả lượt chat**, chưa đo riêng từng lần gọi. Trace backend và trace LiteLLM chưa được nối bằng `traceparent` (điểm cộng chưa làm).
 - **Đổi seed:** mới thử một seed khác (123), mỗi bộ một lượt: 10/10 case và 9/9 biến thể (mục 4).
-- **Chưa có số tổng chi phí cả quá trình**, chỉ có số của phiên CP7 (mục 8).
+- **Tổng chi phí cả quá trình chỉ đọc từ một khóa:** 0,7203 USD trên OpenRouter cho khóa của máy tích hợp (mục 8). Nếu máy Windows ngày 15/12 dùng khóa khác thì phần đó chưa được cộng. Spend trước CP7 không còn trong DB LiteLLM nào.
 - **Chưa thử tải hoặc chaos có số đo** ngoài phép dừng `pipeline` ở CP6.
 
 ## 11. Đóng góp từng thành viên
@@ -510,7 +506,7 @@ Commit trên `main` (đối chiếu bằng `git log --author=trandinhnhatminh145
 
 Phần gốc CP1–CP3/JWT/MCP trong bản tích hợp (PR #1) do Đức Minh làm, giữ nguyên trong lịch sử Git.
 
-Review: tại thời điểm viết, PR #2 chưa có review nào trên GitHub (kiểm bằng API) và đã được merge bởi chính tác giả; review MCP của Nhật Minh được ghi bằng tài liệu/evidence, chưa có review trên PR của Vinh. Cần Vinh/Đức Minh review lại sau merge và Nhật Minh review PR của người khác nếu muốn tính vào phần G.
+Review: PR #2 và PR #4 không có review trên GitHub và do chính tác giả merge. Review MCP của Nhật Minh được ghi bằng tài liệu và bằng chứng (`evidence/cp4-data-review.txt`, `docs/DATA-HANDOFF.md`), không phải review trên PR.
 
 Cao Minh (GitHub `caominhnguyen05`, tên commit `Cao Minh Nguyen`), phần Agent API và sandbox (CP5), điều phối kiểm thử chấp nhận (CP7):
 
@@ -580,8 +576,10 @@ Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-mer
 | `4389ff7` | `legacy_checksums` đọc `DATA` lúc gọi (đổi seed làm rớt unit test) |
 | `2db8bde` | System prompt: nhờ chạy Python thì luôn gọi `run_python` |
 | `33ee3d9` | `make demo`: kịch bản demo end-to-end |
-| commit cuối | `scripts/check_traces.py`: kiểm trace Langfuse theo từng lượt; điền phần của Vinh từ commit, chi phí tổng, đối chiếu tác giả |
-| `6788be7`, `989a8a5`, `f433747` và commit cuối | Bằng chứng CP6/CP7, đổi seed 123, báo cáo |
+| `954be73` | CP7 chốt: bằng chứng ba lượt `make test` trên `33ee3d9`, `verify-cp6`, demo |
+| `4e25151` | `scripts/check_traces.py`: kiểm trace Langfuse theo từng lượt; điền phần của Vinh từ commit, chi phí tổng, đối chiếu tác giả |
+| `6788be7`, `989a8a5`, `f433747` | Bằng chứng CP6/CP7, đổi seed 123, báo cáo |
+| merge `a0d4a23` | PR #11 `platform/cp6-cp7-report` vào `main` |
 
 Mọi số đo đều lấy từ lần chạy thật trên máy tích hợp, có file bằng chứng đi kèm. Log thô ghi hash commit trước khi thông điệp commit được viết lại; bảng đối chiếu hash cũ → mới (cùng tree) ở [commit-map.txt](../evidence/commit-map.txt).
 
@@ -610,14 +608,12 @@ Các commit này được đẩy thẳng lên `main` (nằm trên first-parent c
 
 ### Đối chiếu tác giả commit
 
-`git log --use-mailmap --format='%aN' | sort | uniq -c` trên nhánh `platform/cp6-cp7-report` (chứa toàn bộ `main`), với [.mailmap](../.mailmap) gộp các tên commit của cùng một người:
+`git log --use-mailmap --format='%aN' | sort | uniq -c` trên `main` tại `a0d4a23` (sau khi merge PR #11), với [.mailmap](../.mailmap) gộp các tên commit của cùng một người:
 
 | Tác giả | Commit | Ghi chú |
 |---|---|---|
 | Nguyễn Cao Minh | 32 | gồm các commit merge PR #3 → #10 |
-| Phạm Hoàng Đức Minh | 16 | 2 trên `main` (PR #1), 14 trên nhánh này |
+| Phạm Hoàng Đức Minh | 18 | 2 của PR #1, 15 của PR #11 và commit merge PR #11 |
 | Tào Quang Vinh | 8 | |
 | Trần Đình Nhật Minh | 6 | |
 | Haiduongcable | 7 | commit của repo khởi đầu do giảng viên cung cấp (14–15/12), không phải thành viên nhóm |
-
-Khớp với bốn người trong [TEAM.md](../TEAM.md).
