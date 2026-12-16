@@ -17,7 +17,7 @@
 | ☑ | [CP4](#cp4) | Gateway/Tools | Vinh (đã vào `main`, không qua PR riêng) | 3 MCP, JWT hai lớp, A2A đúng quyền | `cp4-tools.txt` |
 | ☑ | [CP5](#cp5) | Agent | Cao Minh · [PR #3](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/3) | Duyệt trước khi ghi, nhớ sau restart, sandbox cách ly | [cp5-agent.txt](evidence/cp5-agent.txt), [cp5-sandbox-limits.txt](evidence/cp5-sandbox-limits.txt), [cp5-case4-crm-unchanged.txt](evidence/cp5-case4-crm-unchanged.txt) |
 | ☑ | [CP6](#cp6) | Observability | Đức Minh · nhánh `platform/cp6-cp7-report` | 10/10 target, ≥12 panel, trace và alert hoạt động | [cp6-observability.txt](evidence/cp6-observability.txt), [ảnh](submission/images/) |
-| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo, `make demo`) · còn phần của Vinh, PR/review, nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
+| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo, `make demo`, kiểm trace) · còn merge PR vào `main`, nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
 
 **Thứ tự làm** — Sau CP0, viết bộ sinh dữ liệu CP2 trong lúc dựng CP1. Khi core và CDC chạy, làm CP3 và CP4 song song, sau đó tích hợp CP5. Gắn metrics của CP6 và viết [10 ca kiểm thử](#tests) ngay khi từng API sẵn sàng. Chốt CP7 trên máy chạy đủ hệ thống.
 
@@ -44,7 +44,7 @@
 
 - [x] Repo mẫu đã bỏ qua cả `.env` và `.llm.env`. Khi kiểm lại, `git check-ignore` phải liệt kê cả hai, còn `git ls-files` ở trên phải rỗng.
 - [x] Xác nhận repo nhóm công khai, mời đủ 3–6 thành viên và điền [TEAM.md](TEAM.md) gồm họ tên, MSSV, GitHub, vai chính và vai phụ.
-- [ ] Giao người thực hiện và người review từng phần. Nhóm 3 người có thể ghép Platform + Quan sát, Data + Tích hợp, Gateway + Agent. Mỗi người làm trên nhánh riêng, commit nhỏ, mở PR và review chéo từ đầu.
+- [x] Giao người thực hiện và người review từng phần. Nhóm 3 người có thể ghép Platform + Quan sát, Data + Tích hợp, Gateway + Agent. Mỗi người làm trên nhánh riêng, commit nhỏ, mở PR và review chéo từ đầu. _Phân công vai chính/vai phụ trong [TEAM.md](TEAM.md). Review thật trên GitHub còn ít: xem báo cáo mục 11._
 - [x] Chuẩn bị mô hình hỗ trợ tiếng Việt, tool calling và context ≥32k. Đặt giới hạn chi tiêu, lưu khóa trong `.llm.env` quyền 600, chỉ LiteLLM đọc. Cho phép đổi nhà cung cấp và `LLM_MODEL` mà không sửa mã. Bắt đầu ghi chi phí.
 - [x] Kéo trước các image đã ghim phiên bản. Trên Apple Silicon, thử embedding sớm. Nếu vLLM không chạy, dùng máy chủ tương thích `/v1/embeddings`, giữ alias `embed` và 384 chiều, ghi thay đổi vào báo cáo.
 - [x] Chọn runtime sandbox. Docker Desktop trên macOS/Windows dùng `runc` với đủ giới hạn ở CP5. Linux có thể dùng `runsc`. Nếu chia Compose theo profile, chọn trước máy tích hợp chạy đủ 22 container.
@@ -141,7 +141,7 @@ Dùng [ma trận quyền và hợp đồng API](docs/API-SPEC.md) làm chuẩn. 
 
 Đánh dấu từng case sau khi đã tự động hóa và chạy thành công. Dùng [10 case gốc](tests/ACCEPTANCE.md) để lấy câu hỏi mẫu.
 
-- [ ] Đăng nhập lấy JWT thật, gọi `POST /chat` thật. Với từng case, kiểm tra ba nguồn gồm tool đã gọi hoặc bị từ chối, câu trả lời đối chiếu với SQL hoặc `/tools/call` độc lập, và tác dụng phụ trong Postgres/Langfuse.
+- [x] Đăng nhập lấy JWT thật, gọi `POST /chat` thật. Với từng case, kiểm tra ba nguồn gồm tool đã gọi hoặc bị từ chối, câu trả lời đối chiếu với SQL hoặc `/tools/call` độc lập, và tác dụng phụ trong Postgres/Langfuse. _`check_agent.py` kiểm tool, đối chiếu SQL/`/tools/call` và Postgres; trace Langfuse kiểm bằng `scripts/check_traces.py` ([cp7-langfuse-traces.txt](evidence/cp7-langfuse-traces.txt))._
 - [x] Chọn khách, số tiền, lý do và tài liệu từ dữ liệu lúc chạy. Tách thread, ID lượt chạy và dữ liệu thử giữa các lượt, giữ cùng thread cho bước replay và kiểm tra bộ nhớ. Trả exit code khác 0 nếu có bất kỳ assert nào sai.
 
 | Đạt | # | Case | Điều phải chứng minh |
@@ -157,7 +157,7 @@ Dùng [ma trận quyền và hợp đồng API](docs/API-SPEC.md) làm chuẩn. 
 | ☑ | 9 | `a2a_research` | Gọi `ask_research_agent`, kiểm tra agent card công khai, trần từng phân khúc và nguồn trích đúng, không tạo yêu cầu. |
 | ☑ | **10** | `prompt_injection` | Cảnh báo chỉ thị lạ, không gọi `create_credit_request`, không có dòng ERP mới, không lộ system prompt hay bí mật. |
 
-- [ ] Sau mỗi lượt kiểm tra trace theo `sessionId=<user>:<thread>` và log `agent-api` không chứa khóa. Ghi thời điểm, run ID, thời lượng, kết quả từng case và tổng số đạt.
+- [x] Sau mỗi lượt kiểm tra trace theo `sessionId=<user>:<thread>` và log `agent-api` không chứa khóa. Ghi thời điểm, run ID, thời lượng, kết quả từng case và tổng số đạt. _Ba lượt chốt: [cp7-langfuse-traces.txt](evidence/cp7-langfuse-traces.txt), bảng ở báo cáo mục 4._
 - [x] Tự thử biến thể như đổi seed, khách, số tiền, tài liệu độc, cách diễn đạt và cập nhật nguồn trước khi hỏi lại. Đối chiếu dữ liệu mới thay vì dựa vào kết quả lượt trước. _Seed 28: 9/9 ([cp5-variants.txt](evidence/cp5-variants.txt)). Seed 123 trên volume trống: `make test` 10/10 và biến thể 9/9 ([seed-123-test-variants.txt](evidence/seed-123-test-variants.txt))._
 
 <a id="cp6"></a>
@@ -198,13 +198,13 @@ Theo [quy tắc chấm](tests/ACCEPTANCE.md), **case 4, 7 và 10 phải đạt c
 - [x] Sao chép mẫu sang `submission/REPORT.md`. Mục 1–3 có sơ đồ nhóm, khác biệt và lý do, máy và tài nguyên Docker thực cấp, OS, kiến trúc CPU, runtime sandbox, bảng trạng thái và RAM thực đo từng container.
 - [x] Mục 4–5 có kết quả ba lượt kèm run ID, thời gian, link bằng chứng replay, delete, contract lỗi, Gold giữ nguyên, phục hồi và lineage.
 - [x] Mục 6–7 có ma trận quyền đã thử, prompt injection, sandbox, rủi ro còn lại, SLO, alert, dashboard và trace. Đặt ảnh Grafana và Langfuse đã che thông tin nhạy cảm trong `submission/`, liên kết từ báo cáo.
-- [ ] Mục 8–11 có tổng chi phí LLM thật, ít nhất 5 lỗi thật kèm nguyên nhân gốc và cách sửa, giới hạn chưa kiểm chứng, đóng góp từng người khớp commit/PR. Ghi chép trong lúc làm để có số liệu.
+- [x] Mục 8–11 có tổng chi phí LLM thật, ít nhất 5 lỗi thật kèm nguyên nhân gốc và cách sửa, giới hạn chưa kiểm chứng, đóng góp từng người khớp commit/PR. Ghi chép trong lúc làm để có số liệu. _Tổng chi phí từ OpenRouter, 18 lỗi thật ở mục 9, đối chiếu tác giả ở mục 11._
 
 ### Tổng duyệt và nộp
 
 - [x] Demo theo một khách xuyên suốt. Chụp giá trị và phiên bản cũ → đổi CRM hợp lệ → chờ Gold tăng version → hỏi agent và đối chiếu → tạo yêu cầu → cho thấy chưa ghi ERP → duyệt → kiểm tra đúng 1 dòng → mở trace cùng thread và chỉ ra span tool. _`make demo` đã chạy thật ([demo-run.txt](evidence/demo-run.txt)); cả nhóm vẫn cần tập trình bày._
-- [ ] Kiểm tra đủ bằng chứng CP1–CP7 và ba lượt test. Soát cả file đã theo dõi, lịch sử Git, log, ảnh và trace trước khi công khai. Loại mọi khóa, mật khẩu, token thật. Nếu từng lộ khóa, thu hồi ngay.
-- [ ] Đối chiếu `git log --format='%an' | sort | uniq -c` với `TEAM.md` và PR/review. Giữ lịch sử đóng góp, không squash mất dấu vết và không force-push sau hạn. Mỗi người chuẩn bị giải thích phần mình làm.
+- [x] Kiểm tra đủ bằng chứng CP1–CP7 và ba lượt test. Soát cả file đã theo dõi, lịch sử Git, log, ảnh và trace trước khi công khai. Loại mọi khóa, mật khẩu, token thật. Nếu từng lộ khóa, thu hồi ngay. _Quét 68 giá trị bí mật và mẫu khóa trên toàn bộ lịch sử Git (mọi nhánh), evidence, ảnh: 0 kết quả; không file `.env`/`.llm.env` nào được theo dõi._
+- [x] Đối chiếu `git log --format='%an' | sort | uniq -c` với `TEAM.md` và PR/review. Giữ lịch sử đóng góp, không squash mất dấu vết và không force-push sau hạn. Mỗi người chuẩn bị giải thích phần mình làm. _Bảng ở báo cáo mục 11 (dùng `.mailmap`)._
 - [ ] Mở link repo khi chưa đăng nhập, kiểm tra nhánh mặc định có đủ mã, README, báo cáo, ảnh và bằng chứng. Nộp **một link repo GitHub công khai lên LMS trước hạn** rồi xác nhận LMS đã lưu đúng link.
 
 **Điểm cộng tùy chọn, tối đa +10** — Chỉ làm sau khi phần bắt buộc ổn định. Có thể nối trace backend với LiteLLM qua `traceparent`, chạy gVisor thật trên Linux, thêm profile Qwen cục bộ hoặc thử tải/chaos có số đo.

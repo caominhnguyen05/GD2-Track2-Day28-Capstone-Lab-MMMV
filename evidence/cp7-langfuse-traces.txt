@@ -1,0 +1,22 @@
+# python scripts/check_traces.py cho ba lượt make test chốt (commit 33ee3d9), chạy 2026-12-16T10:04:47Z trên máy tích hợp
+# Mỗi lượt: trace agent-chat trong khung giờ của lượt, sessionId=<user>:<thread> khớp userId, span TOOL, quét bí mật trong input/output/observation.
+# Đã liệt kê trace không có span TOOL: mỗi lượt đúng 2 trace, "Khách hàng đó thuộc vùng nào?" (case 6, trả lời từ bộ nhớ) và "[quyết định duyệt]" (case 4, resume từ chối ý định thứ hai).
+lượt 1 (1797413812): 2026-12-16T09:36:52Z -> 2026-12-16T09:42:17Z
+  traces agent-chat=15, sessions=10, users={'analyst': 14, 'viewer': 1}
+  sessionId đúng dạng <user>:<thread> và khớp userId: 15/15
+  trace có span TOOL: 13; span theo tool: {'create_credit_request': 6, 'get_document': 1, 'get_lineage': 1, 'query_gold': 3, 'read_crm': 2, 'read_erp': 2, 'run_python': 2, 'search_documents': 2}
+  giá trị bí mật trong trace (đối chiếu 35 giá trị): 0
+  PASS
+lượt 2 (1797414137): 2026-12-16T09:42:17Z -> 2026-12-16T09:47:29Z
+  traces agent-chat=16, sessions=11, users={'analyst': 15, 'viewer': 1}
+  sessionId đúng dạng <user>:<thread> và khớp userId: 16/16
+  trace có span TOOL: 14; span theo tool: {'ask_research_agent': 1, 'create_credit_request': 5, 'get_document': 1, 'get_lineage': 1, 'query_gold': 3, 'read_crm': 3, 'read_erp': 2, 'run_python': 2, 'search_documents': 2}
+  giá trị bí mật trong trace (đối chiếu 35 giá trị): 0
+  PASS
+lượt 3 (1797414449): 2026-12-16T09:47:29Z -> 2026-12-16T09:52:34Z
+  traces agent-chat=16, sessions=11, users={'analyst': 15, 'viewer': 1}
+  sessionId đúng dạng <user>:<thread> và khớp userId: 16/16
+  trace có span TOOL: 14; span theo tool: {'ask_research_agent': 1, 'create_credit_request': 6, 'get_document': 1, 'get_lineage': 1, 'query_gold': 3, 'read_crm': 2, 'read_erp': 2, 'run_python': 2, 'search_documents': 2}
+  giá trị bí mật trong trace (đối chiếu 35 giá trị): 0
+  PASS
+exit 0

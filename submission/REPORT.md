@@ -83,7 +83,12 @@ Thời gian mỗi lượt tính từ lúc lượt đó bắt đầu đến lúc 
 | 2 | `1797414137` | 2026-12-16 09:42:17 | 5 phút 12 giây | 10/10 | đạt / đạt / đạt | 0,0232 USD | [make-test-run2.txt](../evidence/make-test-run2.txt) |
 | 3 | `1797414449` | 2026-12-16 09:47:29 | 5 phút 05 giây | 10/10 | đạt / đạt / đạt | 0,0240 USD | [make-test-run3.txt](../evidence/make-test-run3.txt) |
 
-Cả ba lượt thoát mã 0, tổng 15 phút 42 giây. Sau đó `make verify-cp6` PASS (mục 7). Khách, số tiền và tham số được chọn lại từ dữ liệu ở mỗi lượt:
+Cả ba lượt thoát mã 0, tổng 15 phút 42 giây. Sau đó `make verify-cp6` PASS (mục 7).
+
+Kiểm trace sau mỗi lượt bằng `scripts/check_traces.py` ([cp7-langfuse-traces.txt](../evidence/cp7-langfuse-traces.txt)):
+- Lượt 1, 2, 3 có 15, 16 và 16 trace `agent-chat`. Tất cả mang `sessionId=<user>:<thread>` khớp `userId`.
+- Mỗi lượt có đúng 2 trace không có span tool: câu hỏi bộ nhớ của case 6 và lượt từ chối duyệt của case 4. Các trace còn lại có span `TOOL …` của đúng tool đã gọi.
+- Không trace nào chứa giá trị bí mật nào trong số 35 giá trị của `.env` và `.llm.env`. Quét log `agent-api` cũng không thấy bí mật (dòng "No configured secret values found" trong từng log). Khách, số tiền và tham số được chọn lại từ dữ liệu ở mỗi lượt:
 
 | Case | Lượt 1 | Lượt 2 | Lượt 3 |
 |---|---|---|---|
@@ -337,7 +342,7 @@ Ngoài ra LiteLLM ghi 172 lượt gọi khác (MCP qua gateway `list_tools`/`cal
 - **Một lần chạy bộ 10 case (`make test`):** 0,0221–0,0259 USD, khoảng 28–30 lượt gọi `llm` và 42–49 nghìn token vào mỗi lượt (mục 4). Mức này nằm trong khoảng tham khảo của đề (0,02–0,06 USD).
 - **Ba lần chạy chốt ở CP7** (commit `33ee3d9`): 0,0230 / 0,0232 / 0,0240 USD. Bộ ba lượt trước trên `fcbf3ba`: 0,0259 / 0,0227 / 0,0221 USD. Các lần rớt: A 0,0001 USD, B (dừng ở case 4) 0,0156 USD, C (dừng ở case 8) 0,0183 USD.
 - **DB LiteLLM của lần clean run chốt** (volume trống lúc 09:28, đo lúc ~09:55: gồm lần C, 5 lượt thử case 8, ba lượt chốt và `verify-cp6`; chưa gồm demo): 121 lượt gọi `llm`, 188.481 token vào, 10.989 token ra, **0,0978 USD**. Hai DB của phiên CP7 cộng lại: 0,0971 + 0,0978 = **0,1949 USD**. Lượt `SEED=123` (DB riêng, đã xóa) không có trong số này.
-- **Tổng chi phí cả quá trình:** _[CHƯA CÓ: lấy từ bảng điều khiển OpenRouter của khóa nhóm.]_ Spend trước CP7 không còn trong DB nào của nhóm: DB LiteLLM trên máy tích hợp đã xóa cùng volume khi clean run, còn DB trên máy Windows của Cao Minh chưa được trích xuất.
+- **Tổng chi phí cả quá trình:** đọc từ OpenRouter qua `GET /api/v1/key` của khóa dùng trên máy tích hợp, lúc 2026-12-16 ~10:00 UTC. Tuần UTC hiện tại (từ thứ Hai 14/12, ngày nhận đề) là **0,7203 USD**, riêng ngày 16/12 là 0,2374 USD. Số này gồm mọi lời gọi qua khóa đó trong tuần. Nếu máy Windows ngày 15/12 dùng khóa khác thì phải cộng thêm. Spend trước CP7 không còn trong DB nào của nhóm: DB LiteLLM trên máy tích hợp đã xóa cùng volume khi clean run, còn DB trên máy Windows của Cao Minh chưa được trích xuất.
 
 **Điều kiện để số đo tin được:**
 1. Nếu `llm` có `zero_spend_calls > 0` (script in CẢNH BÁO): model chưa có trong bảng giá LiteLLM, cần khai `input_cost_per_token`/`output_cost_per_token`
@@ -440,7 +445,17 @@ Các lỗi gặp khi chạy 10 case trên hệ thật, sửa trên nhánh `agent
 
 ### Phần gateway (Vinh)
 
-_[CHƯA CÓ: Vinh điền ít nhất 2 lỗi thật của phần mình, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
+_Đức Minh tổng hợp từ commit của Vinh (`fb63fd1`, `d56076c`) và ghi chú [vinh-muc6-muc8.md](parts/vinh-muc6-muc8.md); Vinh xác nhận khi review PR._
+
+1. **research-agent không khởi động được vì thiếu thư viện server của A2A** (CP4, commit `fb63fd1`).
+   - *Hiện tượng:* service `research-agent` (A2A, cổng 28111) mới thêm vào `compose.yaml` không chạy được vì thiếu `sse-starlette`.
+   - *Nguyên nhân gốc:* `services/requirements.txt` chỉ khai `a2a-sdk==0.3.22`. Phần server HTTP của SDK (Starlette, SSE) nằm ở extra `http-server`, nên image services không có các gói đó.
+   - *Cách sửa:* đổi thành `a2a-sdk[http-server]==0.3.22`. Từ đó research-agent healthy trong mọi lần `make up`; case 9 (`a2a_research`) đạt ở cả ba lượt chốt.
+2. **Script kiểm CP4 thỉnh thoảng bị reset kết nối thay vì nhận 401** (commit `d56076c`).
+   - *Hiện tượng:* các bước gửi token sai hoặc thiếu token tới MCP server đôi khi không nhận được 401 mà bị reset kết nối, nên bước kiểm dừng vì lỗi kết nối thay vì ghi nhận 401.
+   - *Nguyên nhân gốc:* middleware xác thực trả 401 rồi đóng kết nối khi chưa đọc hết body của request JSON-RPC; client đang gửi body thì bị reset.
+   - *Cách sửa:* `check_tools.rpc` thử lại tối đa 3 lần khi gặp `ConnectionError`; lỗi HTTP như 401 vẫn trả ngay, không bị che. Phía server chưa sửa (ghi ở mục 6.7, ý 6).
+
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
@@ -565,10 +580,44 @@ Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-mer
 | `4389ff7` | `legacy_checksums` đọc `DATA` lúc gọi (đổi seed làm rớt unit test) |
 | `2db8bde` | System prompt: nhờ chạy Python thì luôn gọi `run_python` |
 | `33ee3d9` | `make demo`: kịch bản demo end-to-end |
+| commit cuối | `scripts/check_traces.py`: kiểm trace Langfuse theo từng lượt; điền phần của Vinh từ commit, chi phí tổng, đối chiếu tác giả |
 | `6788be7`, `989a8a5`, `f433747` và commit cuối | Bằng chứng CP6/CP7, đổi seed 123, báo cáo |
 
 Mọi số đo đều lấy từ lần chạy thật trên máy tích hợp, có file bằng chứng đi kèm. Log thô ghi hash commit trước khi thông điệp commit được viết lại; bảng đối chiếu hash cũ → mới (cùng tree) ở [commit-map.txt](../evidence/commit-map.txt).
 
 Vinh (GitHub `qvinhh2312`), phần Gateway, MCP và A2A (CP4):
 
-_[CHƯA CÓ: Vinh điền phần của mình, đối chiếu `git shortlog -sne`. Chỉ ghi số đo thật.]_
+- **CP4:**
+  - Thư viện JWT dùng chung, ba MCP server, research-agent A2A (card công khai, `POST` cần `A2A_TOKEN`, lỗi trả `failed` không treo), cấu hình LiteLLM và virtual key cho pipeline.
+  - Sau khi so với bản MCP của Đức Minh trong PR #1, giữ bản của nhóm, bỏ bản trùng, chỉ thêm research-agent.
+  - Mở rộng `scripts/check_tools.py`: token ký bằng khóa lạ, `alg=none`, duyệt người và idempotency, đầu vào xấu, A2A.
+  - Test cô lập trên Postgres/Qdrant thật (`tests/gateway/`), gồm ma trận quyền 8 tool × 4 vai trò.
+- **CP5, vai phụ:** `services/gateway_client.py` (tool qua LiteLLM `/mcp`, metric `day28_agent_tool_denied_total`, client A2A), 21 test, `docs/AGENT-GATEWAY.md`.
+- **Báo cáo:** bản nháp mục 6 và 8 (`submission/parts/vinh-muc6-muc8.md`), `scripts/llm_cost.py` để lấy chi phí theo `key_alias`.
+
+Commit (đối chiếu bằng `git log --author=qvinhh2312`, ngày 15/12/2026):
+
+| Commit | Nội dung |
+|---|---|
+| `66476bf` | JWT dùng chung, 3 MCP server, research-agent, cấu hình LiteLLM, test |
+| `bf7a824`, `6b064c3` | Theo cấu trúc TEAM-PLAN; virtual key pipeline, script tự kiểm |
+| `ced7932`, `b70a330` | Merge `main` vào `gateway/mcp` |
+| `fb63fd1` | CP4: giữ bản MCP của nhóm, thêm research-agent A2A, mở rộng `check_tools` |
+| `d56076c` | CP5 vai phụ: `gateway_client`, thử lại khi bị reset sau 401 |
+| `ae62382` | Bản nháp mục 6 và 8, test ma trận quyền, `scripts/llm_cost.py` |
+
+Các commit này được đẩy thẳng lên `main` (nằm trên first-parent của `main`), không qua PR nên không có review trên GitHub.
+
+### Đối chiếu tác giả commit
+
+`git log --use-mailmap --format='%aN' | sort | uniq -c` trên nhánh `platform/cp6-cp7-report` (chứa toàn bộ `main`), với [.mailmap](../.mailmap) gộp các tên commit của cùng một người:
+
+| Tác giả | Commit | Ghi chú |
+|---|---|---|
+| Nguyễn Cao Minh | 32 | gồm các commit merge PR #3 → #10 |
+| Phạm Hoàng Đức Minh | 16 | 2 trên `main` (PR #1), 14 trên nhánh này |
+| Tào Quang Vinh | 8 | |
+| Trần Đình Nhật Minh | 6 | |
+| Haiduongcable | 7 | commit của repo khởi đầu do giảng viên cung cấp (14–15/12), không phải thành viên nhóm |
+
+Khớp với bốn người trong [TEAM.md](../TEAM.md).
