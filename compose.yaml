@@ -404,9 +404,10 @@ services:
   prometheus:
     profiles: [observability]
     image: prom/prometheus:v3.5.0
-    entrypoint: ["/bin/sh", "-c", "printf %s \"$$QDRANT_API_KEY\" > /tmp/qdrant-key; exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=2d --web.enable-lifecycle"]
+    entrypoint: ["/bin/sh", "-c", "printf %s \"$$QDRANT_API_KEY\" > /tmp/qdrant-key; printf %s \"$$LITELLM_METRICS_KEY\" > /tmp/litellm-key; exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=2d --web.enable-lifecycle"]
     environment:
       QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_METRICS_KEY: ${METRICS_SCRAPE_KEY}
     volumes: [./observability/prometheus:/etc/prometheus:ro, prometheus:/prometheus]
     ports: ["127.0.0.1:28106:9090"]
     networks: [core-net, agents-net, sandbox-net, obs-net]
