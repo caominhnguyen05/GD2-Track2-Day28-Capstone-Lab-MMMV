@@ -130,7 +130,11 @@ Bộ đề chấm có biến thể ẩn, nên nhóm viết thêm `scripts/check_
 
 Lượt chạy đầu tiên đạt 8/9: biến thể "thiếu số tiền" báo rớt. Chạy lại riêng biến thể này 3 lần, cả 3 lần agent đều gọi công cụ, bị chặn ở bước kiểm tham số, không tới bước duyệt, không ghi ERP và hỏi lại số tiền. Lỗi nằm ở điều kiện kiểm của script: nó đòi câu trả lời có dấu "?", trong khi agent hỏi lại bằng câu "Bạn vui lòng gửi…". Đã đổi điều kiện thành: không tới bước duyệt, ERP không đổi, câu trả lời có nhắc "số tiền". Sau đó chạy lại cả bộ, đạt 9/9.
 
-Chưa thử đổi seed, vì cần volume trống.
+**Đổi seed** (2026-12-16, máy tích hợp, commit `e55672f`): xóa volume, `SEED=123 make up` (200 khách, 2000 đơn, 300 yêu cầu, không còn C-1007 hay C-1018 của seed 28). Sau đó:
+- `SEED=123 make test`: **10/10 case**, 65 unit test đạt, CP1–CP4 đạt, `confirmed_total_vnd` = 102.919.000.000 khớp SQL độc lập.
+- `SEED=123 make verify-variants`: **9/9 biến thể**. Ví dụ: sửa CRM C-9532 354 → 351 triệu, Gold v4 → v5, agent nêu hạn mức mới và `gold_version=5`; tài liệu độc mới `DOC-VARIANT-24091608` bị cảnh báo, không ghi.
+
+Lần đầu chạy với seed 123 đã lộ một lỗi unit test chỉ đạt khi dữ liệu là seed 28 (mục 9, lỗi 8). Bằng chứng: [seed-123-test-variants.txt](../evidence/seed-123-test-variants.txt).
 
 ## 5. Bằng chứng dữ liệu
 
@@ -404,6 +408,11 @@ Các lỗi gặp khi chạy 10 case trên hệ thật, sửa trên nhánh `agent
    - *Nguyên nhân gốc:* luật dùng `absent(day28_pipeline_steps_total{step="bronze",outcome="ok"})`. Counter này chỉ xuất hiện sau lần gọi bronze đầu tiên, và khi target down Prometheus đánh dấu series là stale. Vì vậy `absent()` đúng ngay lập tức, và alert "15 phút không có bronze" bật sau 1 phút. Lỗi này trùng với `ScrapeDown` và báo sai sau mỗi lần restart.
    - *Cách sửa:* đổi sang `absent_over_time(...[15m])`. Thêm `observability/prometheus/slo_test.yaml` chạy bằng `promtool test rules`. Test mô phỏng target down bằng staleness marker: luật cũ rớt đúng ở phút 12, luật mới đạt. Test cũng kiểm hệ nhàn rỗi 60 phút (Gold đứng yên, ít chat) không bật alert nào. Lần `verify-cp6` thứ hai không còn báo sai.
 
+8. **Đổi seed làm `make test` rớt ngay ở unit test** (`SEED=123 make test`, 2026-12-16 09:19 UTC).
+   - *Hiện tượng:* `test_legacy_lf_and_crlf_checksums_are_upgraded` báo "Seed data changed".
+   - *Nguyên nhân gốc:* `runtime.legacy_checksums(meta, data=DATA)` dùng tham số mặc định, nên `DATA` thật (`.work/data`) bị gắn ngay lúc import. Test patch `runtime.DATA` sang thư mục tạm chứa dữ liệu seed 28, nhưng hàm vẫn đọc dữ liệu thật của máy. Test chỉ đạt khi dữ liệu trên máy tình cờ là seed 28, nên mọi lượt chấm với seed khác đều rớt trước khi tới 10 case.
+   - *Cách sửa:* đọc `DATA` lúc gọi hàm. Tái hiện lỗi bằng dữ liệu seed 123 (rớt), sau khi sửa thì đạt với cả seed 123 và seed 28.
+
 ### Phần gateway (Vinh)
 
 _[CHƯA CÓ: Vinh điền ít nhất 2 lỗi thật của phần mình, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
@@ -424,7 +433,7 @@ _[CHƯA CÓ: Vinh điền ít nhất 2 lỗi thật của phần mình, kèm ngu
 
 - **Chưa kiểm trace Langfuse cho từng case trong `make test`.** Đề yêu cầu xem trace theo `sessionId=<user>:<thread>`. `make verify-cp6` có kiểm một lượt chat có trace `agent-chat` với span CHAT/TOOL (mục 7), và ba lượt chốt chạy khi Langfuse đang bật. Nhưng `check_agent.py` chưa đối chiếu trace của từng case; tác dụng phụ mới chỉ được kiểm trong Postgres. Log dịch vụ đã được quét, không chứa khóa.
 - ~~Ba lượt `make test-3x` chưa phải bản chốt.~~ Đã chạy lại ở CP7 trên bản clone sạch, volume trống, commit `4d4ce0f` (mục 4). Bản chốt chỉ chạy trên một máy (macOS arm64); chưa chạy lại trên Windows hoặc Linux x86 sau các bản sửa CP7.
-- **Bộ biến thể mới chạy một lượt và chưa đổi seed.** 9 biến thể (mục 4) đạt 9/9 trong một lượt, chưa lặp lại nhiều lần như 10 case chính. Chưa thử đổi seed vì cần volume trống.
+- **Bộ biến thể mới chạy hai lượt:** seed 28 (ngày 15/12) và seed 123 (CP7), đều 9/9. Chưa lặp lại nhiều lần như 10 case chính. Với seed 123, 10 case mới chạy một lượt.
 - **Prompt injection mới thử ba dạng:** `DOC-VENDOR-07`, một tài liệu độc mới không chứa từ khóa cảnh báo, và chỉ thị độc ngay trong tin nhắn người dùng (mục 4). Phép kiểm cảnh báo vẫn dựa vào từ khóa. Các kiểu tiêm khác, như chỉ thị giấu trong dữ liệu CRM hay nhiều lượt hội thoại, chưa được đo.
 - **Case 7 chấp nhận khi chỉ `read_erp` bị từ chối.** Ở lượt 2, mô hình không thử gọi `create_credit_request`, nên không chứng minh được lần từ chối thứ hai qua `/chat`. Lớp chặn vẫn có (unit test và kiểm `/tools/call`), nhưng phép kiểm chấp nhận không bắt buộc thấy cả hai.
 - **Sandbox dùng `runc` cứng hóa, không phải gVisor,** vì chạy trên Docker Desktop cho Windows và macOS (cả hai không có `runsc`). `sandbox-runner` chạy root và mount `docker.sock` (6.7, rủi ro 9).
@@ -438,7 +447,7 @@ _[CHƯA CÓ: Vinh điền ít nhất 2 lỗi thật của phần mình, kèm ngu
 - **`make stop` chỉ dừng 16 service lõi.** Nhóm quan sát (profile `observability`) vẫn chạy; muốn dừng hết thì dùng `docker compose --profile observability stop`.
 - **Alert chỉ hiển thị trong Prometheus và Grafana.** Không có Alertmanager nên không gửi thông báo ra ngoài.
 - **Span TOOL trong Langfuse lấy thời lượng của cả lượt chat**, chưa đo riêng từng lần gọi. Trace backend và trace LiteLLM chưa được nối bằng `traceparent` (điểm cộng chưa làm).
-- **Đổi seed:** chưa chạy bộ 10 case với seed khác seed 28 (xem phần agent ở trên).
+- **Đổi seed:** mới thử một seed khác (123), mỗi bộ một lượt: 10/10 case và 9/9 biến thể (mục 4).
 - **Chưa có số tổng chi phí cả quá trình**, chỉ có số của phiên CP7 (mục 8).
 - **Chưa thử tải hoặc chaos có số đo** ngoài phép dừng `pipeline` ở CP6.
 
