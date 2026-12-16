@@ -1,23 +1,35 @@
-# Capstone Day 28 · Trợ lý dữ liệu nội bộ (repo học viên)
+# Capstone Day 28 · Trợ lý dữ liệu nội bộ (nhóm MMMV)
 
-Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
+Nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop: CRM/ERP → CDC → lakehouse Gold, tài liệu chính sách trong Qdrant, agent tiếng Việt có phân quyền, duyệt người trước khi ghi ERP, sandbox Python, A2A, Prometheus/Grafana/Langfuse. Báo cáo: [submission/REPORT.md](submission/REPORT.md). Bằng chứng: [evidence/](evidence/).
 
-> Đã triển khai **CP1–CP5** (lõi, CDC, lakehouse, gateway/MCP/A2A, agent + sandbox) và có đủ cấu hình **CP6** (Prometheus, Grafana, Langfuse, bật bằng `make obs`). CP6 chưa có bằng chứng chạy thật, `make verify-cp6` sẽ sinh `evidence/cp6-observability.txt`. CP7 còn thiếu ba lần `make test-3x` và báo cáo cuối.
+## Thành viên
 
-## Chạy và nghiệm thu
+| Họ tên | GitHub | Vai chính | Vai phụ |
+|---|---|---|---|
+| Phạm Hoàng Đức Minh | [@PH31M](https://github.com/PH31M) | Platform và Observability (CP1, CP6, CP7) | Máy tích hợp, tổng hợp báo cáo |
+| Trần Đình Nhật Minh | [@trandinhnhatminh1452](https://github.com/trandinhnhatminh1452) | Data và Lakehouse (CP2, CP3) | Review hợp đồng dữ liệu, quyền đọc MCP |
+| Tào Quang Vinh | [@qvinhh2312](https://github.com/qvinhh2312) | Gateway, MCP và A2A (CP4) | Hỗ trợ Agent kiểm JWT, truy vết tool |
+| Nguyễn Cao Minh | [@caominhnguyen05](https://github.com/caominhnguyen05) | Agent API và sandbox (CP5) | Kiểm thử chấp nhận, demo |
 
-Cần Docker Compose v2 trở lên, Python ≥3.11, Make và curl. Chạy tại thư mục gốc repo.
+Chi tiết phân công: [TEAM.md](TEAM.md). Đóng góp theo commit: `git shortlog -sne` (đã có `.mailmap` gộp tên).
+
+## Chạy từ máy trống (≤10 lệnh)
+
+Cần Docker Desktop/Engine với **≥12 GiB RAM** cấp cho Docker (16 GiB nếu bật `make obs`), Docker Compose v2, Python ≥3.11, Make và curl.
 
 ```bash
-make init
-# Điền LLM_API_KEY trong .llm.env trước khi thử chat thật
-make up           # CP1-CP5, tự build image dùng chung
+git clone https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV.git && cd GD2-Track2-Day28-Capstone-Lab-MMMV
+make init                 # sinh .env (bí mật ngẫu nhiên, quyền 600) và .llm.env mẫu
+$EDITOR .llm.env          # điền LLM_API_KEY, tùy chọn đổi LLM_MODEL
+make up                   # tải mô hình embedding, sinh dữ liệu, build, khởi động 16 service lõi + register-cdc
 make status
-make test         # unit test trong image services + verify CP1-CP5 (10 case agent gọi LLM thật)
-make obs          # CP6: ClickHouse, Redis, Langfuse, Prometheus, Grafana (cần thêm ~8 GiB RAM)
-make verify-cp6
-make test-3x      # CP7: ba lần make test, evidence/make-test-run{1,2,3}.txt
+make test                 # unit test + verify CP1-CP5 (10 case agent gọi LLM thật)
+make obs                  # CP6: thêm ClickHouse, Redis, Langfuse web/worker, Prometheus, Grafana (đủ 22)
+make verify-cp6           # 10/10 target, luật SLO, ≥12 panel có dữ liệu, trace Langfuse, thử alert
+make test-3x              # CP7: ba lần make test, evidence/make-test-run{1,2,3}.txt
 ```
+
+Demo end-to-end theo một khách: `make demo` (dừng chờ Enter từng bước; `make demo ARGS=--restore` trả hạn mức về cũ ở cuối).
 
 - `make up` tự tạo các biến còn thiếu, tải và kiểm tra SHA-256 của MiniLM, sinh dữ liệu và khởi động dịch vụ. Có thể chạy lại. `make stop` dừng riêng project `vin-day28` và giữ volume.
 - `.llm.env` chỉ được cấp cho LiteLLM. Mặc định dùng `LLM_MODEL=openai/gpt-5.4-mini` với khóa OpenAI. Với khóa OpenRouter, dùng `LLM_MODEL=openrouter/openai/gpt-5.4-mini`. Có thể thay bằng tên model khác theo cú pháp LiteLLM. Sau khi đổi, chạy lại `make up`.

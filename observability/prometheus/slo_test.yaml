@@ -1,0 +1,72 @@
+# Unit test cho luật SLO, chạy bằng:
+#   docker run --rm --entrypoint promtool -v "$PWD/observability/prometheus:/p:ro" -w /p prom/prometheus:v3.5.0 test rules slo_test.yaml
+rule_files: [slo.yaml]
+evaluation_interval: 1m
+
+tests:
+  # Hệ nhàn rỗi: Airflow vẫn gọi bronze mỗi phút (changed=false), Gold đứng yên, ít chat. Không alert nào được bật.
+  - interval: 1m
+    input_series:
+      - series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}'
+        values: '0+1x60'
+      - series: 'day28_pipeline_gold_version'
+        values: '7x60'
+      - series: 'day28_agent_chats_total{outcome="done"}'
+        values: '0+1x3 3x56'
+      - series: 'day28_agent_chats_total{outcome="error"}'
+        values: '0+1x4 4x55'
+    alert_rule_test:
+      - {eval_time: 30m, alertname: PipelineStalled, exp_alerts: []}
+      - {eval_time: 59m, alertname: PipelineStalled, exp_alerts: []}
+      - {eval_time: 59m, alertname: PipelineErrors, exp_alerts: []}
+      - {eval_time: 30m, alertname: ChatAvailabilityLow, exp_alerts: []}   # 4/7 chat lỗi nhưng < 10 chat
+
+  # Pipeline down 3 phút rồi khởi động lại, counter chạy lại từ 1. Không được báo PipelineStalled.
+  - interval: 1m
+    input_series:
+      - series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}'
+        values: '0+1x10 stale _x2 1+1x20'  # stale = target down, Prometheus chèn staleness marker
+    alert_rule_test:
+      - {eval_time: 12m, alertname: PipelineStalled, exp_alerts: []}
+      - {eval_time: 15m, alertname: PipelineStalled, exp_alerts: []}
+      - {eval_time: 30m, alertname: PipelineStalled, exp_alerts: []}
+
+  # Bronze ngừng thành công: counter đứng yên. Báo sau 15 phút cửa sổ + 1 phút "for", không sớm hơn.
+  - interval: 1m
+    input_series:
+      - series: 'day28_pipeline_steps_total{step="bronze",outcome="ok"}'
+        values: '0+1x5 5x40'
+    alert_rule_test:
+      - {eval_time: 15m, alertname: PipelineStalled, exp_alerts: []}
+      - eval_time: 25m
+        alertname: PipelineStalled
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: "Bước bronze không chạy thành công trong 15 phút"}
+
+  # Bước lỗi (contract 422) bật PipelineErrors ngay, tự hết sau 10 phút.
+  - interval: 1m
+    input_series:
+      - series: 'day28_pipeline_steps_total{step="contract",outcome="contract_failure"}'
+        values: '0x5 1x30'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: PipelineErrors
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: "Pipeline có bước lỗi trong 10 phút"}
+      - {eval_time: 20m, alertname: PipelineErrors, exp_alerts: []}
+
+  # Chat lỗi nhiều khi đủ lượng (>= 10 chat/giờ) mới báo.
+  - interval: 1m
+    input_series:
+      - series: 'day28_agent_chats_total{outcome="done"}'
+        values: '0+1x30'
+      - series: 'day28_agent_chats_total{outcome="error"}'
+        values: '0+1x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ChatAvailabilityLow
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: "Tỷ lệ chat thành công 1 giờ dưới 99%"}

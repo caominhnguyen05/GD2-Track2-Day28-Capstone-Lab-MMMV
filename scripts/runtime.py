@@ -31,9 +31,12 @@ def data_checksum(meta):
     return hashlib.sha256("".join(f"{t}.csv:{meta['sha256'][t + '.csv']}\n" for t in TABLES).encode()).hexdigest()
 
 
-def legacy_checksums(meta, data=DATA):
+def legacy_checksums(meta, data=None):
     # Older volumes stored the SHA256 of the whole manifest.json. Before commit 69eb5f1, generate.py wrote
     # documents.json and manifest.json with the platform newline, so on Windows both had CRLF.
+    # Read DATA at call time: a default argument would bind the real .work/data at import, so the unit test
+    # (which patches DATA) passed only when the host data happened to be seed 28.
+    data = DATA if data is None else data
     lf = hashlib.sha256((data / "manifest.json").read_bytes()).hexdigest()
     docs = (data / "documents.json").read_text(encoding="utf-8").replace("\n", "\r\n")
     crlf_meta = dict(meta, sha256=dict(meta["sha256"], **{"documents.json": hashlib.sha256(docs.encode()).hexdigest()}))
@@ -91,6 +94,9 @@ KEYS = {
     "RESEARCH_LLM_KEY": ("research-agent", ["llm"], 0.5),
     "PIPELINE_EMBED_KEY": ("pipeline", ["embed"], 0.25),
     "KNOWLEDGE_EMBED_KEY": ("mcp-knowledge", ["embed"], 0.25),
+    # LiteLLM v1.111 bắt xác thực /metrics/ và từ chối virtual key thường. Prometheus dùng khóa riêng
+    # chỉ mở route /metrics, ngân sách 0: không gọi được mô hình, không quản trị được proxy.
+    "METRICS_SCRAPE_KEY": ("prometheus", ["embed"], 0.0, ["/metrics"]),
 }
 
 
@@ -100,15 +106,16 @@ def token_hash(token):
 
 def virtual_keys(create=False):
     env = values(ENV)
-    for name, (service, models, limit) in KEYS.items():
+    for name, (service, models, limit, *routes) in KEYS.items():
         query = f"""SELECT max_budget FROM "LiteLLM_VerificationToken"
                     WHERE token='{token_hash(env[name])}' AND key_alias='{service}';"""
         found = sql(query, "litellm")
         if not found and create:
             http(28108, "/key/generate", env["LITELLM_MASTER_KEY"],
-                 dict(key=env[name], key_alias=service, models=models, max_budget=limit),
+                 dict(key=env[name], key_alias=service, models=models, max_budget=limit,
+                      **({"allowed_routes": routes[0]} if routes else {})),
                  allowed=(200, 201))
             found = sql(query, "litellm")
         if not found or float(found) != limit:
             raise RuntimeError(f"Virtual key or budget missing: {service}")
-        print(f"{service}: {models[0]}, budget USD {limit:.2f}")
+        print(f"{service}: {routes[0][0] if routes else models[0]}, budget USD {limit:.2f}")

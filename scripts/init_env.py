@@ -6,7 +6,7 @@ import secrets
 LLM = Path(".llm.env")
 ENV = Path(".env")
 VIRTUAL = {"LITELLM_MASTER_KEY", "AGENT_LLM_KEY", "RESEARCH_LLM_KEY",
-           "PIPELINE_EMBED_KEY", "KNOWLEDGE_EMBED_KEY"}
+           "PIPELINE_EMBED_KEY", "KNOWLEDGE_EMBED_KEY", "METRICS_SCRAPE_KEY"}
 
 
 def values(path):

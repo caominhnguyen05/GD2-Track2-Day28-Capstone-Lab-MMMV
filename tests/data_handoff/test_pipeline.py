@@ -132,6 +132,30 @@ class PipelineRegression(unittest.TestCase):
         self.assertEqual(len(pipeline.rows('bronze/documents')), 2)
         self.assertEqual(pipeline.rows('silver/documents'), original)
 
+    def test_document_source_survives_brief_absence_during_atomic_replace(self):
+        # Docker Desktop (virtiofs) có thể báo ENOENT ngay sau khi host rename file nguồn.
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'documents.json'
+            calls = []
+            real_read = Path.read_text
+
+            def flaky(path, *args, **kwargs):
+                calls.append(path)
+                if len(calls) < 3:
+                    raise FileNotFoundError(path)
+                return real_read(path, *args, **kwargs)
+
+            source.write_text(json.dumps([self.document(1)]), encoding='utf-8')
+            with patch.object(pipeline, 'DOCUMENTS', source), patch.object(Path, 'read_text', flaky):
+                self.assertEqual(pipeline.documents(wait=2), [self.document(1)])
+            self.assertEqual(len(calls), 3)
+
+    def test_missing_document_source_still_fails_after_bounded_wait(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(pipeline, 'DOCUMENTS', Path(folder) / 'absent.json'):
+                with self.assertRaises(FileNotFoundError):
+                    pipeline.documents(wait=0.3)
+
     def test_document_removal_sends_stale_point_to_qdrant_delete(self):
         calls = []
         def qdrant(method, path='', data=None, allowed=(200,)):

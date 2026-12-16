@@ -1,6 +1,6 @@
 PYTHON := $(shell command -v python3.11 || command -v python3)
 export PYTHONDONTWRITEBYTECODE := 1
-.PHONY: up models init data status stop verify verify-cp1 verify-cp2 verify-cp3 verify-cp4 verify-cp5 verify-cp6 verify-variants obs test-data test test-3x
+.PHONY: up models init data status stop verify verify-cp1 verify-cp2 verify-cp3 verify-cp4 verify-cp5 verify-cp6 verify-variants obs test-data test test-3x demo
 up: init models data
 	$(PYTHON) scripts/lab.py up
 models:
@@ -38,3 +38,6 @@ test: test-data
 test-3x: SHELL := /bin/bash
 test-3x:
 	for i in 1 2 3; do { echo "run $$i id $$(date +%s) at $$(date -u +%FT%TZ)"; $(MAKE) test; } 2>&1 | tee evidence/make-test-run$$i.txt; test $${PIPESTATUS[0]} -eq 0 || exit 1; done
+# Demo end-to-end theo một khách (rubric F). Sửa dữ liệu lab; thêm ARGS=--restore để trả hạn mức về cũ.
+demo:
+	$(PYTHON) scripts/demo.py $(ARGS)

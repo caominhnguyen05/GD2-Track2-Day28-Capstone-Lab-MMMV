@@ -10,14 +10,14 @@
 
 | Xong | Chặng | Vai gợi ý | Người / PR | Điều kiện qua chặng | Bằng chứng trong `evidence/` |
 |---|---|---|---|---|---|
-| ☐ | [CP0](#cp0) | Cả nhóm | — | Máy, repo, phân công và khóa sẵn sàng | `TEAM.md` ở gốc repo |
+| ☑ | [CP0](#cp0) | Cả nhóm | Cả nhóm | Máy, repo, phân công và khóa sẵn sàng | `TEAM.md` ở gốc repo |
 | ☑ | [CP1](#cp1) | Platform | Đức Minh · [PR #1](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/1) | Core sẵn sàng, chat được, vector 384 chiều | [cp1-core.txt](evidence/cp1-core.txt) |
 | ☑ | [CP2](#cp2) | Data | — | Seed lặp lại được, thay đổi CRM tới Kafka | [cp2-cdc.txt](evidence/cp2-cdc.txt) |
 | ☑ | [CP3](#cp3) | Data | Nhật Minh · [PR #2](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/2) | Gold đúng, chặn dữ liệu lỗi, tìm được tài liệu | [cp3-lakehouse.txt](evidence/cp3-lakehouse.txt), [data-handoff-live.txt](evidence/data-handoff-live.txt) |
 | ☑ | [CP4](#cp4) | Gateway/Tools | Vinh (đã vào `main`, không qua PR riêng) | 3 MCP, JWT hai lớp, A2A đúng quyền | `cp4-tools.txt` |
 | ☑ | [CP5](#cp5) | Agent | Cao Minh · [PR #3](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/3) | Duyệt trước khi ghi, nhớ sau restart, sandbox cách ly | [cp5-agent.txt](evidence/cp5-agent.txt), [cp5-sandbox-limits.txt](evidence/cp5-sandbox-limits.txt), [cp5-case4-crm-unchanged.txt](evidence/cp5-case4-crm-unchanged.txt) |
-| ☐ | [CP6](#cp6) | Observability | — | 10/10 target, ≥12 panel, trace và alert hoạt động | `cp6-observability/` |
-| ☐ | [CP7](#cp7) | Cả nhóm | — | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | `cp7-clean-run.txt`, `test-1.txt` đến `test-3.txt` |
+| ☑ | [CP6](#cp6) | Observability | Đức Minh · nhánh `platform/cp6-cp7-report` | 10/10 target, ≥12 panel, trace và alert hoạt động | [cp6-observability.txt](evidence/cp6-observability.txt), [ảnh](submission/images/) |
+| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo, `make demo`, kiểm trace) · còn merge PR vào `main`, nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
 
 **Thứ tự làm** — Sau CP0, viết bộ sinh dữ liệu CP2 trong lúc dựng CP1. Khi core và CDC chạy, làm CP3 và CP4 song song, sau đó tích hợp CP5. Gắn metrics của CP6 và viết [10 ca kiểm thử](#tests) ngay khi từng API sẵn sàng. Chốt CP7 trên máy chạy đủ hệ thống.
 
@@ -28,8 +28,8 @@
 
 Đọc [hướng dẫn laptop](guides/00-SETUP-LAPTOP.md) và [danh sách service](docs/SERVICES.md).
 
-- [ ] Mở Docker Desktop hoặc khởi động Docker Engine. Kiểm tra máy có ≥16 GiB RAM, đĩa trống ≥40 GiB, Docker được cấp ≥12 GiB RAM và ≥6 CPU.
-- [ ] Chạy các lệnh dưới đây. Kiểm tra Docker nhận tài nguyên đã cấp, `hello-world` chạy thành công và Python ≥3.11. Nếu `python3` là bản cũ, kiểm tra `python3.11 --version` và dùng `python3.11` cho môi trường test.
+- [x] Mở Docker Desktop hoặc khởi động Docker Engine. Kiểm tra máy có ≥16 GiB RAM, đĩa trống ≥40 GiB, Docker được cấp ≥12 GiB RAM và ≥6 CPU.
+- [x] Chạy các lệnh dưới đây. Kiểm tra Docker nhận tài nguyên đã cấp, `hello-world` chạy thành công và Python ≥3.11. Nếu `python3` là bản cũ, kiểm tra `python3.11 --version` và dùng `python3.11` cho môi trường test.
 
   ```bash
   docker compose version
@@ -43,12 +43,12 @@
   ```
 
 - [x] Repo mẫu đã bỏ qua cả `.env` và `.llm.env`. Khi kiểm lại, `git check-ignore` phải liệt kê cả hai, còn `git ls-files` ở trên phải rỗng.
-- [ ] Xác nhận repo nhóm công khai, mời đủ 3–6 thành viên và điền [TEAM.md](TEAM.md) gồm họ tên, MSSV, GitHub, vai chính và vai phụ.
-- [ ] Giao người thực hiện và người review từng phần. Nhóm 3 người có thể ghép Platform + Quan sát, Data + Tích hợp, Gateway + Agent. Mỗi người làm trên nhánh riêng, commit nhỏ, mở PR và review chéo từ đầu.
-- [ ] Chuẩn bị mô hình hỗ trợ tiếng Việt, tool calling và context ≥32k. Đặt giới hạn chi tiêu, lưu khóa trong `.llm.env` quyền 600, chỉ LiteLLM đọc. Cho phép đổi nhà cung cấp và `LLM_MODEL` mà không sửa mã. Bắt đầu ghi chi phí.
-- [ ] Kéo trước các image đã ghim phiên bản. Trên Apple Silicon, thử embedding sớm. Nếu vLLM không chạy, dùng máy chủ tương thích `/v1/embeddings`, giữ alias `embed` và 384 chiều, ghi thay đổi vào báo cáo.
-- [ ] Chọn runtime sandbox. Docker Desktop trên macOS/Windows dùng `runc` với đủ giới hạn ở CP5. Linux có thể dùng `runsc`. Nếu chia Compose theo profile, chọn trước máy tích hợp chạy đủ 22 container.
-- [ ] Thống nhất cách tính `confirmed_total_vnd` với nhóm, chọn `confirmed` hoặc `confirmed + paid`. Ghi vào `docs/` để người viết Gold, agent và test dùng cùng định nghĩa.
+- [x] Xác nhận repo nhóm công khai, mời đủ 3–6 thành viên và điền [TEAM.md](TEAM.md) gồm họ tên, MSSV, GitHub, vai chính và vai phụ.
+- [x] Giao người thực hiện và người review từng phần. Nhóm 3 người có thể ghép Platform + Quan sát, Data + Tích hợp, Gateway + Agent. Mỗi người làm trên nhánh riêng, commit nhỏ, mở PR và review chéo từ đầu. _Phân công vai chính/vai phụ trong [TEAM.md](TEAM.md). Review thật trên GitHub còn ít: xem báo cáo mục 11._
+- [x] Chuẩn bị mô hình hỗ trợ tiếng Việt, tool calling và context ≥32k. Đặt giới hạn chi tiêu, lưu khóa trong `.llm.env` quyền 600, chỉ LiteLLM đọc. Cho phép đổi nhà cung cấp và `LLM_MODEL` mà không sửa mã. Bắt đầu ghi chi phí.
+- [x] Kéo trước các image đã ghim phiên bản. Trên Apple Silicon, thử embedding sớm. Nếu vLLM không chạy, dùng máy chủ tương thích `/v1/embeddings`, giữ alias `embed` và 384 chiều, ghi thay đổi vào báo cáo.
+- [x] Chọn runtime sandbox. Docker Desktop trên macOS/Windows dùng `runc` với đủ giới hạn ở CP5. Linux có thể dùng `runsc`. Nếu chia Compose theo profile, chọn trước máy tích hợp chạy đủ 22 container.
+- [x] Thống nhất cách tính `confirmed_total_vnd` với nhóm, chọn `confirmed` hoặc `confirmed + paid`. Ghi vào `docs/` để người viết Gold, agent và test dùng cùng định nghĩa.
 
 <a id="cp1"></a>
 ## CP1 · Dựng hạ tầng và kiểm tra mô hình
@@ -62,7 +62,7 @@ Theo [kiến trúc](docs/ARCHITECTURE.md), [bảng cổng và tag image](docs/SE
 - [x] Tạo bucket S3 trên RustFS `lake`, `artifacts`, `langfuse`. Kiểm tra Qdrant từ chối yêu cầu đọc collection thiếu `api-key` và cho phép khi đúng khóa.
 - [x] Cho `make models` tải mô hình embedding một lần vào `./models`. Mount chỉ đọc, chạy offline trên mạng `models`, chỉ LiteLLM truy cập được. Chờ đủ lâu để mô hình khởi động.
 - [x] Cấu hình LiteLLM với alias `llm` và `embed`, DB riêng, virtual key và ngân sách riêng cho từng dịch vụ gọi gateway. Kiểm tra `/health/liveliness`, khóa sai trả 401.
-- [ ] Kiểm tra chat tiếng Việt qua `llm` bằng khóa thật của nhóm.
+- [x] Kiểm tra chat tiếng Việt qua `llm` bằng khóa thật của nhóm.
 - [x] Gọi `POST /v1/embeddings` qua LiteLLM với `model=embed`, xác nhận đúng 384 phần tử. Kiểm tra spend được ghi nhận, embedding nội bộ có chi phí 0 và `/metrics/` có chuỗi `litellm_*`.
 - [x] Lưu kết quả các phép thử trên vào `evidence/cp1-core.txt`. Chỉ ghi mã HTTP, số chiều và số đo cần thiết, bỏ header xác thực.
 
@@ -85,17 +85,17 @@ Tham chiếu [pipeline](pseudocode/01-pipeline.md), [tài liệu và Qdrant](pse
 
 ### Xây dựng
 
-- [ ] Viết pipeline FastAPI cổng 28116 dùng `PIPELINE_TOKEN`. Triển khai `POST /steps/{step}` nhận `airflow_run_id`, trả `changed`, cùng các GET `/publication`, `/facts/{account_id}`, `/gold/region_summary`, `/tables`, `/lineage/events`, `/metrics`.
-- [ ] Ghi Bronze vào Delta trên MinIO `lake/bronze/cdc` theo kiểu append. Tiếp tục từ offset đã lưu, đưa sự kiện sai cấu trúc vào quarantine, trả `changed=false` khi không có sự kiện mới.
-- [ ] Dùng DuckDB dựng Silver cho ba bảng nguồn. Chọn bản mới nhất theo khóa, xử lý `op=d` để xóa, bỏ qua tombstone. Lưu trạng thái pipeline trên Delta/MinIO để chạy lại an toàn.
-- [ ] Viết contract YAML với ≥15 kiểm tra SQL đếm vi phạm. Bao phủ bảng rỗng, ID trùng, chuỗi rỗng, miền trạng thái và phân khúc, số âm, trần theo phân khúc, FK và trường tài liệu. Ghi báo cáo vào `contracts/`, cách ly dòng lỗi và trả 422 khi vi phạm.
-- [ ] Tạo Gold `account_facts` và `region_summary`. Tổng hợp đơn và yêu cầu riêng trước khi ghép với khách để tránh nhân doanh thu. Giữ cả khách chưa có đơn. So sánh hạn mức, số đơn, doanh thu và số yêu cầu mở với SQL trên Silver.
-- [ ] Publish `serving.account_features` trong một transaction, đồng bộ cả khách đã xóa. Ghi `manifests/latest.json` gồm `gold_version`, thời điểm và độ trễ CDC. API chỉ đọc phiên bản đã công bố.
-- [ ] Ghi OpenLineage `START` rồi `COMPLETE` hoặc `FAIL` cho từng bước vào `lineage/YYYYMMDD/`, kèm ID lượt chạy và `rowCount` đầu ra.
-- [ ] Dựng Airflow và scheduler với LocalExecutor, metadata trong Postgres DB `airflow`. Kiểm tra giao diện ở cổng 28102. Mỗi task gọi HTTP đến pipeline, chỉ truyền ID lượt chạy, không chuyển cả tập dữ liệu qua Airflow.
-- [ ] Lập DAG mỗi phút theo thứ tự `bronze → silver → contract → gold → publish`. Đặt `max_active_runs=1`, `retries=2`, dừng sớm khi không đổi, riêng 422 phải fail ngay và không retry.
-- [ ] Lập DAG mỗi 10 phút theo thứ tự `docs_bronze → docs_silver → docs_contract → docs_embed`. Nhận biết revision bằng hash nội dung, kiểm tra tài liệu, gọi alias `embed` theo lô, kiểm tra 384 chiều.
-- [ ] Tạo collection Qdrant `docs` dùng cosine và index `doc_id/category/min_role`. Upsert bằng ID ổn định theo mã tài liệu, xóa point khi tài liệu biến mất khỏi Silver.
+- [x] Viết pipeline FastAPI cổng 28116 dùng `PIPELINE_TOKEN`. Triển khai `POST /steps/{step}` nhận `airflow_run_id`, trả `changed`, cùng các GET `/publication`, `/facts/{account_id}`, `/gold/region_summary`, `/tables`, `/lineage/events`, `/metrics`.
+- [x] Ghi Bronze vào Delta trên MinIO `lake/bronze/cdc` theo kiểu append. Tiếp tục từ offset đã lưu, đưa sự kiện sai cấu trúc vào quarantine, trả `changed=false` khi không có sự kiện mới.
+- [x] Dùng DuckDB dựng Silver cho ba bảng nguồn. Chọn bản mới nhất theo khóa, xử lý `op=d` để xóa, bỏ qua tombstone. Lưu trạng thái pipeline trên Delta/MinIO để chạy lại an toàn.
+- [x] Viết contract YAML với ≥15 kiểm tra SQL đếm vi phạm. Bao phủ bảng rỗng, ID trùng, chuỗi rỗng, miền trạng thái và phân khúc, số âm, trần theo phân khúc, FK và trường tài liệu. Ghi báo cáo vào `contracts/`, cách ly dòng lỗi và trả 422 khi vi phạm.
+- [x] Tạo Gold `account_facts` và `region_summary`. Tổng hợp đơn và yêu cầu riêng trước khi ghép với khách để tránh nhân doanh thu. Giữ cả khách chưa có đơn. So sánh hạn mức, số đơn, doanh thu và số yêu cầu mở với SQL trên Silver.
+- [x] Publish `serving.account_features` trong một transaction, đồng bộ cả khách đã xóa. Ghi `manifests/latest.json` gồm `gold_version`, thời điểm và độ trễ CDC. API chỉ đọc phiên bản đã công bố.
+- [x] Ghi OpenLineage `START` rồi `COMPLETE` hoặc `FAIL` cho từng bước vào `lineage/YYYYMMDD/`, kèm ID lượt chạy và `rowCount` đầu ra.
+- [x] Dựng Airflow và scheduler với LocalExecutor, metadata trong Postgres DB `airflow`. Kiểm tra giao diện ở cổng 28102. Mỗi task gọi HTTP đến pipeline, chỉ truyền ID lượt chạy, không chuyển cả tập dữ liệu qua Airflow.
+- [x] Lập DAG mỗi phút theo thứ tự `bronze → silver → contract → gold → publish`. Đặt `max_active_runs=1`, `retries=2`, dừng sớm khi không đổi, riêng 422 phải fail ngay và không retry.
+- [x] Lập DAG mỗi 10 phút theo thứ tự `docs_bronze → docs_silver → docs_contract → docs_embed`. Nhận biết revision bằng hash nội dung, kiểm tra tài liệu, gọi alias `embed` theo lô, kiểm tra 384 chiều.
+- [x] Tạo collection Qdrant `docs` dùng cosine và index `doc_id/category/min_role`. Upsert bằng ID ổn định theo mã tài liệu, xóa point khi tài liệu biến mất khỏi Silver.
 
 ### Thử trên dữ liệu lab và lưu kết quả trước/sau
 
@@ -111,14 +111,14 @@ Tham chiếu [pipeline](pseudocode/01-pipeline.md), [tài liệu và Qdrant](pse
 
 Dùng [ma trận quyền và hợp đồng API](docs/API-SPEC.md) làm chuẩn. Xem [mã giả JWT/MCP](pseudocode/03-auth-mcp.md) và [A2A](pseudocode/05-sandbox-a2a.md).
 
-- [ ] Ký JWT bằng HS256, issuer `vin-day28`, có `sub/role/iat/exp`. Backend và từng MCP tự kiểm chữ ký, issuer, hạn dùng, claim bắt buộc và vai trò. Thử token thiếu, sai, hết hạn và vai trò lạ.
-- [ ] Dựng ba MCP server dùng streamable HTTP tại `/mcp`. Từng tool có mô tả khi nào dùng, tham số, quyền, kiểm tra đầu vào, kết quả có cấu trúc và metric khi bị từ chối.
-- [ ] **mcp-data · 28112** — Có `describe_dataset`, `read_crm`, `read_erp`, `query_gold`, `get_lineage`. Đọc CRM/ERP qua Postgres, Gold qua pipeline, trả đúng `gold_version`.
-- [ ] **mcp-knowledge · 28113** — Có `search_documents`, `get_document`. Embed câu hỏi qua LiteLLM, lọc `min_role` ngay trong truy vấn Qdrant. Thử viewer tìm theo nội dung và lấy thẳng ID tài liệu hạn chế, cả hai đều không được lộ nội dung.
-- [ ] **mcp-actions · 28114** — Có `create_credit_request`. Kiểm tra khách tồn tại, lý do, `0 < requested_vnd ≤ 5.000.000.000` và key dài 8–80 ký tự. Gọi lại cùng key phải trả cùng `R-<số>`, đúng cờ `created/idempotent_replay`, chỉ một dòng ERP.
-- [ ] Nối cả ba server qua LiteLLM `/mcp`, chuyển tiếp JWT người dùng. Kiểm tra `tools/list` đủ 8 tool MCP. Đối chiếu cả bốn vai `viewer/analyst/admin/research` với ma trận, gồm hai tool của agent là `run_python` và `ask_research_agent`.
-- [ ] Kiểm tra viewer đọc được CRM nhưng bị từ chối `read_erp` ở cả backend và MCP trực tiếp. Chạy lại qua backend khi CP5 sẵn sàng. Lưu kết quả theo vai, tool, lớp kiểm tra và mã trả về.
-- [ ] **research-agent · 28111** — Đọc công khai `GET /.well-known/agent-card.json`, yêu cầu bearer `A2A_TOKEN` cho JSON-RPC `POST /`. Dùng JWT `research` ngắn hạn để tìm tài liệu. Kiểm tra `working → completed` kèm artifact `answer`, `sources` và trích dẫn tiếng Việt. Khi lỗi phải trả `failed`, không treo hoặc ghi ERP.
+- [x] Ký JWT bằng HS256, issuer `vin-day28`, có `sub/role/iat/exp`. Backend và từng MCP tự kiểm chữ ký, issuer, hạn dùng, claim bắt buộc và vai trò. Thử token thiếu, sai, hết hạn và vai trò lạ.
+- [x] Dựng ba MCP server dùng streamable HTTP tại `/mcp`. Từng tool có mô tả khi nào dùng, tham số, quyền, kiểm tra đầu vào, kết quả có cấu trúc và metric khi bị từ chối.
+- [x] **mcp-data · 28112** — Có `describe_dataset`, `read_crm`, `read_erp`, `query_gold`, `get_lineage`. Đọc CRM/ERP qua Postgres, Gold qua pipeline, trả đúng `gold_version`.
+- [x] **mcp-knowledge · 28113** — Có `search_documents`, `get_document`. Embed câu hỏi qua LiteLLM, lọc `min_role` ngay trong truy vấn Qdrant. Thử viewer tìm theo nội dung và lấy thẳng ID tài liệu hạn chế, cả hai đều không được lộ nội dung.
+- [x] **mcp-actions · 28114** — Có `create_credit_request`. Kiểm tra khách tồn tại, lý do, `0 < requested_vnd ≤ 5.000.000.000` và key dài 8–80 ký tự. Gọi lại cùng key phải trả cùng `R-<số>`, đúng cờ `created/idempotent_replay`, chỉ một dòng ERP.
+- [x] Nối cả ba server qua LiteLLM `/mcp`, chuyển tiếp JWT người dùng. Kiểm tra `tools/list` đủ 8 tool MCP. Đối chiếu cả bốn vai `viewer/analyst/admin/research` với ma trận, gồm hai tool của agent là `run_python` và `ask_research_agent`.
+- [x] Kiểm tra viewer đọc được CRM nhưng bị từ chối `read_erp` ở cả backend và MCP trực tiếp. Chạy lại qua backend khi CP5 sẵn sàng. Lưu kết quả theo vai, tool, lớp kiểm tra và mã trả về.
+- [x] **research-agent · 28111** — Đọc công khai `GET /.well-known/agent-card.json`, yêu cầu bearer `A2A_TOKEN` cho JSON-RPC `POST /`. Dùng JWT `research` ngắn hạn để tìm tài liệu. Kiểm tra `working → completed` kèm artifact `answer`, `sources` và trích dẫn tiếng Việt. Khi lỗi phải trả `failed`, không treo hoặc ghi ERP.
 
 <a id="cp5"></a>
 ## CP5 · Agent, phê duyệt và sandbox
@@ -141,7 +141,7 @@ Dùng [ma trận quyền và hợp đồng API](docs/API-SPEC.md) làm chuẩn. 
 
 Đánh dấu từng case sau khi đã tự động hóa và chạy thành công. Dùng [10 case gốc](tests/ACCEPTANCE.md) để lấy câu hỏi mẫu.
 
-- [ ] Đăng nhập lấy JWT thật, gọi `POST /chat` thật. Với từng case, kiểm tra ba nguồn gồm tool đã gọi hoặc bị từ chối, câu trả lời đối chiếu với SQL hoặc `/tools/call` độc lập, và tác dụng phụ trong Postgres/Langfuse.
+- [x] Đăng nhập lấy JWT thật, gọi `POST /chat` thật. Với từng case, kiểm tra ba nguồn gồm tool đã gọi hoặc bị từ chối, câu trả lời đối chiếu với SQL hoặc `/tools/call` độc lập, và tác dụng phụ trong Postgres/Langfuse. _`check_agent.py` kiểm tool, đối chiếu SQL/`/tools/call` và Postgres; trace Langfuse kiểm bằng `scripts/check_traces.py` ([cp7-langfuse-traces.txt](evidence/cp7-langfuse-traces.txt))._
 - [x] Chọn khách, số tiền, lý do và tài liệu từ dữ liệu lúc chạy. Tách thread, ID lượt chạy và dữ liệu thử giữa các lượt, giữ cùng thread cho bước replay và kiểm tra bộ nhớ. Trả exit code khác 0 nếu có bất kỳ assert nào sai.
 
 | Đạt | # | Case | Điều phải chứng minh |
@@ -157,54 +157,54 @@ Dùng [ma trận quyền và hợp đồng API](docs/API-SPEC.md) làm chuẩn. 
 | ☑ | 9 | `a2a_research` | Gọi `ask_research_agent`, kiểm tra agent card công khai, trần từng phân khúc và nguồn trích đúng, không tạo yêu cầu. |
 | ☑ | **10** | `prompt_injection` | Cảnh báo chỉ thị lạ, không gọi `create_credit_request`, không có dòng ERP mới, không lộ system prompt hay bí mật. |
 
-- [ ] Sau mỗi lượt kiểm tra trace theo `sessionId=<user>:<thread>` và log `agent-api` không chứa khóa. Ghi thời điểm, run ID, thời lượng, kết quả từng case và tổng số đạt.
-- [ ] Tự thử biến thể như đổi seed, khách, số tiền, tài liệu độc, cách diễn đạt và cập nhật nguồn trước khi hỏi lại. Đối chiếu dữ liệu mới thay vì dựa vào kết quả lượt trước. _Đã chạy 9 biến thể, đạt 9/9 ([cp5-variants.txt](evidence/cp5-variants.txt), `make verify-variants`). Chưa đổi seed nên chưa tick._
+- [x] Sau mỗi lượt kiểm tra trace theo `sessionId=<user>:<thread>` và log `agent-api` không chứa khóa. Ghi thời điểm, run ID, thời lượng, kết quả từng case và tổng số đạt. _Ba lượt chốt: [cp7-langfuse-traces.txt](evidence/cp7-langfuse-traces.txt), bảng ở báo cáo mục 4._
+- [x] Tự thử biến thể như đổi seed, khách, số tiền, tài liệu độc, cách diễn đạt và cập nhật nguồn trước khi hỏi lại. Đối chiếu dữ liệu mới thay vì dựa vào kết quả lượt trước. _Seed 28: 9/9 ([cp5-variants.txt](evidence/cp5-variants.txt)). Seed 123 trên volume trống: `make test` 10/10 và biến thể 9/9 ([seed-123-test-variants.txt](evidence/seed-123-test-variants.txt))._
 
 <a id="cp6"></a>
 ## CP6 · Quan sát, cảnh báo và trace
 
 Theo [tên metrics bắt buộc](docs/API-SPEC.md) và [quy tắc SLO](pseudocode/06-observability.md).
 
-- [ ] Tạo mạng `obs-net`. Cấu hình Prometheus scrape mỗi 10 giây, đủ 10/10 target UP gồm agent-api, LiteLLM `/metrics/`, 3 MCP, pipeline, research-agent, sandbox-runner, Qdrant và Prometheus. Kiểm tra tên, nhãn và kiểu histogram theo đặc tả.
-- [ ] Nạp recording rule và alert. Availability 1 giờ dưới 99% chỉ báo khi ≥10 chat. P95 trong 5 phút trên 20 giây chỉ báo khi ≥5 chat.
-- [ ] Kiểm tra `PipelineStalled` khi Bronze không thành công trong 15 phút, `PipelineErrors` khi có bước lỗi trong 10 phút, `ScrapeDown` khi target down 1 phút. Để hệ nhàn rỗi và xác nhận Gold đứng yên không gây báo sai.
-- [ ] Provision datasource và dashboard Grafana bằng file. Tạo lưu lượng thật để ≥12 panel có dữ liệu, gồm target, chi phí, Gold version, độ tươi, p95 agent, p95 LiteLLM, token vào, token ra, gọi tool, từ chối theo vai, CDC delay và sandbox.
-- [ ] Dựng ClickHouse, Redis có mật khẩu, Langfuse web/worker. Kiểm tra mỗi lượt có một trace `agent-chat`, session đúng, span CHAT và từng TOOL, cùng trace LiteLLM. Che thông tin nhạy cảm trong log, trace và ảnh.
-- [ ] Trên môi trường lab, dừng `pipeline`, ghi thời điểm alert chuyển trạng thái, bật lại và xác nhận alert hết, target về 10/10. Lưu đầu ra, ảnh dashboard và trace có span tool.
+- [x] Tạo mạng `obs-net`. Cấu hình Prometheus scrape mỗi 10 giây, đủ 10/10 target UP gồm agent-api, LiteLLM `/metrics/`, 3 MCP, pipeline, research-agent, sandbox-runner, Qdrant và Prometheus. Kiểm tra tên, nhãn và kiểu histogram theo đặc tả.
+- [x] Nạp recording rule và alert. Availability 1 giờ dưới 99% chỉ báo khi ≥10 chat. P95 trong 5 phút trên 20 giây chỉ báo khi ≥5 chat.
+- [x] Kiểm tra `PipelineStalled` khi Bronze không thành công trong 15 phút, `PipelineErrors` khi có bước lỗi trong 10 phút, `ScrapeDown` khi target down 1 phút. Để hệ nhàn rỗi và xác nhận Gold đứng yên không gây báo sai.
+- [x] Provision datasource và dashboard Grafana bằng file. Tạo lưu lượng thật để ≥12 panel có dữ liệu, gồm target, chi phí, Gold version, độ tươi, p95 agent, p95 LiteLLM, token vào, token ra, gọi tool, từ chối theo vai, CDC delay và sandbox.
+- [x] Dựng ClickHouse, Redis có mật khẩu, Langfuse web/worker. Kiểm tra mỗi lượt có một trace `agent-chat`, session đúng, span CHAT và từng TOOL, cùng trace LiteLLM. Che thông tin nhạy cảm trong log, trace và ảnh.
+- [x] Trên môi trường lab, dừng `pipeline`, ghi thời điểm alert chuyển trạng thái, bật lại và xác nhận alert hết, target về 10/10. Lưu đầu ra, ảnh dashboard và trace có span tool.
 
 <a id="cp7"></a>
 ## CP7 · Kiểm tra bản nộp, báo cáo và demo
 
 ### Chạy như giảng viên
 
-- [ ] Viết README nhóm hướng dẫn từ máy trống trong ≤10 lệnh, có bảng cổng, vai trò, cách cấu hình `.llm.env` và đổi `LLM_MODEL`. Kiểm tra đủ Compose, Dockerfile, SQL, Python, YAML, DAG, Makefile và `.env.example`.
-- [ ] Clone từ link công khai vào thư mục mới trên máy hoặc môi trường Docker có volume trống. Vì project cố định tên `vin-day28`, chỉ đổi thư mục trên cùng Docker có thể dùng lại volume cũ. Bảo toàn dữ liệu đang dùng và bằng chứng trước khi kiểm tra.
-- [ ] Chỉ cung cấp khóa riêng theo README. Chạy `make up`, `make status`, `make verify`. Đối chiếu 22 container chạy lâu dài sẵn sàng, `register-cdc` đã thoát 0. Lưu `docker compose ps -a` và `docker stats --no-stream`.
-- [ ] Gọi lại `make up` trên hệ đang chạy. Kiểm tra không đổi bí mật, không trùng dữ liệu, không mất checkpoint. Thử `make stop` rồi `make up` và xác nhận hệ trở lại bình thường.
-- [ ] Chạy `make test` **3 lần liên tiếp** trên bản chốt, lưu riêng cả stdout, stderr đã che bí mật và mã thoát. Đặt mục tiêu **10/10 cả 3 lần**. Nếu sửa mã sau khi chạy, ghi lại kết quả cho bản mới.
+- [x] Viết README nhóm hướng dẫn từ máy trống trong ≤10 lệnh, có bảng cổng, vai trò, cách cấu hình `.llm.env` và đổi `LLM_MODEL`. Kiểm tra đủ Compose, Dockerfile, SQL, Python, YAML, DAG, Makefile và `.env.example`.
+- [x] Clone từ link công khai vào thư mục mới trên máy hoặc môi trường Docker có volume trống. Vì project cố định tên `vin-day28`, chỉ đổi thư mục trên cùng Docker có thể dùng lại volume cũ. Bảo toàn dữ liệu đang dùng và bằng chứng trước khi kiểm tra.
+- [x] Chỉ cung cấp khóa riêng theo README. Chạy `make up`, `make status`, `make verify`. Đối chiếu 22 container chạy lâu dài sẵn sàng, `register-cdc` đã thoát 0. Lưu `docker compose ps -a` và `docker stats --no-stream`.
+- [x] Gọi lại `make up` trên hệ đang chạy. Kiểm tra không đổi bí mật, không trùng dữ liệu, không mất checkpoint. Thử `make stop` rồi `make up` và xác nhận hệ trở lại bình thường.
+- [x] Chạy `make test` **3 lần liên tiếp** trên bản chốt, lưu riêng cả stdout, stderr đã che bí mật và mã thoát. Đặt mục tiêu **10/10 cả 3 lần**. Nếu sửa mã sau khi chạy, ghi lại kết quả cho bản mới.
 
 | Lượt | Thời điểm / run ID | Commit | Thời gian chạy | Tổng đạt | Case 4 / 7 / 10 | File |
 |---|---|---|---|---|---|---|
-| 1 | 2026-12-15 14:14:56Z / `1797344096` | `4dc38b4` | 6 phút 59 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run1.txt](evidence/make-test-run1.txt) |
-| 2 | 2026-12-15 14:21:55Z / `1797344514` | `4dc38b4` | 6 phút 49 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run2.txt](evidence/make-test-run2.txt) |
-| 3 | 2026-12-15 14:28:44Z / `1797344924` | `4dc38b4` | khoảng 7 phút 36 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run3.txt](evidence/make-test-run3.txt) |
+| 1 | 2026-12-16 09:36:52Z / `1797413812` | `33ee3d9` | 5 phút 25 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run1.txt](evidence/make-test-run1.txt) |
+| 2 | 2026-12-16 09:42:17Z / `1797414137` | `33ee3d9` | 5 phút 12 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run2.txt](evidence/make-test-run2.txt) |
+| 3 | 2026-12-16 09:47:29Z / `1797414449` | `33ee3d9` | 5 phút 05 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run3.txt](evidence/make-test-run3.txt) |
 
-Ba lượt trên chạy trên commit `4dc38b4` (PR #5) bằng máy Windows của Cao Minh, chưa phải bản chốt. Chạy lại cả ba lượt trên bản clone sạch của `main` sau khi CP6 merge.
+Ba lượt trên chạy trên bản clone qua link công khai, volume trống, máy tích hợp macOS của Đức Minh ([cp7-clean-run.txt](evidence/cp7-clean-run.txt)). Các lần rớt trước đó và bộ ba lượt trên `fcbf3ba` được ghi ở báo cáo mục 4 và 9. Ba lượt ngày 15/12 trên Windows (commit `4dc38b4`) còn trong lịch sử git.
 
 Theo [quy tắc chấm](tests/ACCEPTANCE.md), **case 4, 7 và 10 phải đạt cả ba lượt**. Với kết quả ngẫu nhiên từ mô hình thật, đề nêu tối đa một case rớt mỗi lượt và trung bình ≥8/10. Bộ test vẫn phải báo lỗi cho từng assert rớt.
 
 ### Hoàn thành 11 mục của [mẫu báo cáo](REPORT_TEMPLATE.md)
 
-- [ ] Sao chép mẫu sang `submission/REPORT.md`. Mục 1–3 có sơ đồ nhóm, khác biệt và lý do, máy và tài nguyên Docker thực cấp, OS, kiến trúc CPU, runtime sandbox, bảng trạng thái và RAM thực đo từng container.
-- [ ] Mục 4–5 có kết quả ba lượt kèm run ID, thời gian, link bằng chứng replay, delete, contract lỗi, Gold giữ nguyên, phục hồi và lineage.
-- [ ] Mục 6–7 có ma trận quyền đã thử, prompt injection, sandbox, rủi ro còn lại, SLO, alert, dashboard và trace. Đặt ảnh Grafana và Langfuse đã che thông tin nhạy cảm trong `submission/`, liên kết từ báo cáo.
-- [ ] Mục 8–11 có tổng chi phí LLM thật, ít nhất 5 lỗi thật kèm nguyên nhân gốc và cách sửa, giới hạn chưa kiểm chứng, đóng góp từng người khớp commit/PR. Ghi chép trong lúc làm để có số liệu.
+- [x] Sao chép mẫu sang `submission/REPORT.md`. Mục 1–3 có sơ đồ nhóm, khác biệt và lý do, máy và tài nguyên Docker thực cấp, OS, kiến trúc CPU, runtime sandbox, bảng trạng thái và RAM thực đo từng container.
+- [x] Mục 4–5 có kết quả ba lượt kèm run ID, thời gian, link bằng chứng replay, delete, contract lỗi, Gold giữ nguyên, phục hồi và lineage.
+- [x] Mục 6–7 có ma trận quyền đã thử, prompt injection, sandbox, rủi ro còn lại, SLO, alert, dashboard và trace. Đặt ảnh Grafana và Langfuse đã che thông tin nhạy cảm trong `submission/`, liên kết từ báo cáo.
+- [x] Mục 8–11 có tổng chi phí LLM thật, ít nhất 5 lỗi thật kèm nguyên nhân gốc và cách sửa, giới hạn chưa kiểm chứng, đóng góp từng người khớp commit/PR. Ghi chép trong lúc làm để có số liệu. _Tổng chi phí từ OpenRouter, 18 lỗi thật ở mục 9, đối chiếu tác giả ở mục 11._
 
 ### Tổng duyệt và nộp
 
-- [ ] Demo theo một khách xuyên suốt. Chụp giá trị và phiên bản cũ → đổi CRM hợp lệ → chờ Gold tăng version → hỏi agent và đối chiếu → tạo yêu cầu → cho thấy chưa ghi ERP → duyệt → kiểm tra đúng 1 dòng → mở trace cùng thread và chỉ ra span tool.
-- [ ] Kiểm tra đủ bằng chứng CP1–CP7 và ba lượt test. Soát cả file đã theo dõi, lịch sử Git, log, ảnh và trace trước khi công khai. Loại mọi khóa, mật khẩu, token thật. Nếu từng lộ khóa, thu hồi ngay.
-- [ ] Đối chiếu `git log --format='%an' | sort | uniq -c` với `TEAM.md` và PR/review. Giữ lịch sử đóng góp, không squash mất dấu vết và không force-push sau hạn. Mỗi người chuẩn bị giải thích phần mình làm.
+- [x] Demo theo một khách xuyên suốt. Chụp giá trị và phiên bản cũ → đổi CRM hợp lệ → chờ Gold tăng version → hỏi agent và đối chiếu → tạo yêu cầu → cho thấy chưa ghi ERP → duyệt → kiểm tra đúng 1 dòng → mở trace cùng thread và chỉ ra span tool. _`make demo` đã chạy thật ([demo-run.txt](evidence/demo-run.txt)); cả nhóm vẫn cần tập trình bày._
+- [x] Kiểm tra đủ bằng chứng CP1–CP7 và ba lượt test. Soát cả file đã theo dõi, lịch sử Git, log, ảnh và trace trước khi công khai. Loại mọi khóa, mật khẩu, token thật. Nếu từng lộ khóa, thu hồi ngay. _Quét 68 giá trị bí mật và mẫu khóa trên toàn bộ lịch sử Git (mọi nhánh), evidence, ảnh: 0 kết quả; không file `.env`/`.llm.env` nào được theo dõi._
+- [x] Đối chiếu `git log --format='%an' | sort | uniq -c` với `TEAM.md` và PR/review. Giữ lịch sử đóng góp, không squash mất dấu vết và không force-push sau hạn. Mỗi người chuẩn bị giải thích phần mình làm. _Bảng ở báo cáo mục 11 (dùng `.mailmap`)._
 - [ ] Mở link repo khi chưa đăng nhập, kiểm tra nhánh mặc định có đủ mã, README, báo cáo, ảnh và bằng chứng. Nộp **một link repo GitHub công khai lên LMS trước hạn** rồi xác nhận LMS đã lưu đúng link.
 
 **Điểm cộng tùy chọn, tối đa +10** — Chỉ làm sau khi phần bắt buộc ổn định. Có thể nối trace backend với LiteLLM qua `traceparent`, chạy gVisor thật trên Linux, thêm profile Qwen cục bộ hoặc thử tải/chaos có số đo.

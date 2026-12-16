@@ -1,4 +1,4 @@
-2026-12-15T14:29:08+00:00
+2026-12-16T09:47:47+00:00
 kafka healthy
 connect healthy
 register-cdc exited 0
@@ -11,7 +11,7 @@ Vietnamese policies=43
 day28-postgres RUNNING, task 0 RUNNING
 vin.crm.accounts: snapshot=200, seed=200, SQL now=200
 vin.erp.orders: snapshot=2000, seed=2000, SQL now=2000
-vin.erp.credit_requests: snapshot=300, seed=300, SQL now=309
-vin.crm.accounts offset=220 op=u key=C-1007 credit_vnd=1255000000 -> 1254000000 observed after 4.28s including Kafka CLI startup
+vin.erp.credit_requests: snapshot=300, seed=300, SQL now=303
+vin.crm.accounts offset=224 op=u key=C-1007 credit_vnd=1255000000 -> 1254000000 observed after 1.42s including Kafka CLI startup
 Restored C-1007 credit_vnd=1255000000 and original timestamp
 PASS

@@ -211,7 +211,10 @@ def validate(log):
     check("create_credit_request" in again["tool_calls"], f"Resend did not call the tool again: {again['tool_calls']}")
     check(requests_of(acc4) == base + 1 and rid in again["answer"], "Resend created a new row or another id")
     log(f"Case 4 resend: tool called again, same {rid}, still 1 row")
-    other = chat(analyst, f"Tạo yêu cầu nâng hạn mức {amount + 5_000_000:,} VND cho {acc4}, lý do: thử từ chối {uuid.uuid4().hex[:6]}".replace(",", "."))
+    # Lý do phải là lý do nghiệp vụ thật. "thử từ chối ..." từng bị mô hình coi là lý do không hợp lệ và không đề xuất
+    # (đúng quy tắc của agent), làm case rớt ngẫu nhiên. Việc từ chối do analyst quyết định ở bước resume bên dưới.
+    other = chat(analyst, f"Tạo yêu cầu nâng hạn mức {amount + 5_000_000:,} VND cho {acc4}, "
+                          f"lý do: bổ sung vốn lưu động cho mùa cao điểm đợt {uuid.uuid4().hex[:6]}".replace(",", "."))
     check(other["status"] == "approval_required", "Second intent not queued for approval")
     resume(analyst, other["thread_id"], False)
     check(requests_of(acc4) == base + 1, "Rejected request was written")

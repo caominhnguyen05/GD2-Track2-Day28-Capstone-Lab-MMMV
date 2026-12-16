@@ -1,28 +1,26 @@
-2026-12-15T14:29:37+00:00
-CP3 check verify-eadd203df3, Airflow scheduled CDC with no manual publish
-Scheduled day28_cdc run completed after check start, source idle (38.8s)
-{"bronze/cdc": {"version": 24, "rows": 2537}, "bronze/documents": {"version": 4, "rows": 219}, "silver/documents": {"version": 10, "rows": 43}, "gold/account_facts": {"version": 22, "rows": 200}, "gold/region_summary": {"version": 22, "rows": 8}, "silver/accounts": {"version": 24, "rows": 200}, "silver/orders": {"version": 24, "rows": 2000}, "silver/credit_requests": {"version": 24, "rows": 309}}
+2026-12-16T09:47:56+00:00
+CP3 check verify-86ff949aa2, Airflow scheduled CDC with no manual publish
+Scheduled day28_cdc run completed after check start, source idle (12.5s)
+{"bronze/cdc": {"version": 16, "rows": 2532}, "bronze/documents": {"version": 6, "rows": 307}, "silver/documents": {"version": 15, "rows": 43}, "gold/account_facts": {"version": 13, "rows": 200}, "gold/region_summary": {"version": 13, "rows": 8}, "silver/accounts": {"version": 16, "rows": 200}, "silver/orders": {"version": 16, "rows": 2000}, "silver/credit_requests": {"version": 16, "rows": 303}}
 Contracts: 27 CDC, 7 documents
-Replay: {'changed': False, 'rows': 0, 'bronze_version': 24}
-Replay: {'changed': False, 'rows': 0, 'bronze_version': 24}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 16}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 16}
 Customer without transactions: confirmed_orders=0, confirmed_total_vnd=0, open_requests=0
-CRM C-1018 152000000 -> 151000000, inserted C-671009615852, Gold v22 -> v23 after 53.4s
-Over cap, {'credit_cap': 1}, unchanged Gold v23, quarantine=quarantine/cdc-1797345127367766649.json
+CRM C-1018 152000000 -> 151000000, inserted C-658868494756, Gold v13 -> v14 after 56.4s
+Over cap, {'credit_cap': 1}, unchanged Gold v14, quarantine=quarantine/cdc-1797414604214429677.json
 bronze_to_silver|success|1
 cdc_to_bronze|success|1
 contract_check|failed|1
 publish|upstream_failed|0
 silver_to_gold|upstream_failed|0
-Restored C-1018, deleted C-671009615852, Gold v23 -> v24, Gold 404 and serving count=0 for deleted ID
-2026-12-15T14:33:13.953049+00:00 4f759245-a858-4895-89ca-faf108fa4afd publish COMPLETE rows=200
-2026-12-15T14:33:08.785707+00:00 2fadf1e4-5b7f-4a43-80ec-542360363542 contract COMPLETE rows=27
-2026-12-15T14:32:07.385095+00:00 55009abf-5ed4-480c-8997-f01cb1cc994a contract FAIL rows=0
-2026-12-15T14:31:12.331095+00:00 d28ba449-d7f1-4f64-bd92-fcc24f260cbb publish COMPLETE rows=201
-2026-12-15T14:31:07.139247+00:00 fbc345ed-d8b0-4877-84a3-80552be8ca85 contract COMPLETE rows=27
-2026-12-15T14:30:15.647909+00:00 66b17e03-a78c-4c48-b8f9-e8b8dce449e0 publish COMPLETE rows=200
-2026-12-15T14:30:09.851438+00:00 4cb2300f-e027-4f69-9c05-b6a3827b3f0f contract COMPLETE rows=27
-2026-12-15T14:28:14.349067+00:00 dfff8dc0-bdcc-4e3c-b195-96fd8ef8f731 publish COMPLETE rows=200
-2026-12-15T14:28:08.558846+00:00 a66185d5-e00e-4907-9208-0e1ed11b28ee contract COMPLETE rows=27
-2026-12-15T14:27:12.395373+00:00 ad24b147-8d0a-4a65-b1ec-0a7592f0c627 publish COMPLETE rows=200
-2026-12-15T14:27:06.646596+00:00 90c20206-b0ea-4716-b854-c29816838796 contract COMPLETE rows=27
+Restored C-1018, deleted C-658868494756, Gold v14 -> v15, Gold 404 and serving count=0 for deleted ID
+2026-12-16T09:51:05.586234+00:00 11826cc8-e419-4ac7-8aaf-d1d27e1bff39 publish COMPLETE rows=200
+2026-12-16T09:51:03.239221+00:00 0975ec51-25d1-4039-b12f-9be7c842e393 contract COMPLETE rows=27
+2026-12-16T09:50:04.220411+00:00 9c3fcb3f-a0ba-4249-b8e1-d91ecf9c4042 contract FAIL rows=0
+2026-12-16T09:49:04.758168+00:00 def53be2-47c6-4312-95bd-6659fd29ea2e publish COMPLETE rows=201
+2026-12-16T09:49:02.685798+00:00 655a2c77-f6b5-4df7-8cf3-9da3359f8b11 contract COMPLETE rows=27
+2026-12-16T09:48:05.371285+00:00 584e84e3-c48f-4585-b686-3f6485d3ffeb publish COMPLETE rows=200
+2026-12-16T09:48:03.288160+00:00 e30fb67f-f513-4862-bc92-e1e9ac2f7488 contract COMPLETE rows=27
+2026-12-16T09:47:06.087183+00:00 aefa4914-1737-448f-8d31-b62add9a82a6 publish COMPLETE rows=200
+2026-12-16T09:47:04.051597+00:00 9e9c3671-1c87-41e8-9bb7-49219005118a contract COMPLETE rows=27
 PASS

@@ -256,8 +256,20 @@ def publish():
     return m
 
 
-def documents():
-    return json.loads(Path("/data/documents.json").read_text(encoding="utf-8"))
+DOCUMENTS = Path("/data/documents.json")
+
+
+def documents(wait=3.0):
+    # Nguồn được thay bằng rename nguyên tử trên host. Qua bind mount của Docker Desktop (virtiofs trên macOS),
+    # container có thể thấy ENOENT trong chốc lát sau rename. Đọc lại trong thời gian ngắn, rồi mới báo lỗi thật.
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            return json.loads(DOCUMENTS.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
 
 
 def docs_bronze():

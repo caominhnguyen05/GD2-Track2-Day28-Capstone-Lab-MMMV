@@ -1,0 +1,46 @@
+# make demo ARGS="--no-pause --restore" trên máy tích hợp, 2026-12-16 ~09:56 UTC, commit 33ee3d9 (cũ 9434f70)
+/opt/homebrew/bin/python3.11 scripts/demo.py --no-pause --restore
+
+=== 1. Trạng thái ban đầu của C-2751
+CRM credit_vnd = 8,187,000,000; Gold gold_version = 16; /facts credit_vnd = 8187000000
+
+=== 2. Đổi hạn mức CRM hợp lệ: 8,187,000,000 -> 8,186,000,000 (CDC -> Kafka -> Bronze/Silver/Gold)
+Gold v16 -> v17 sau 25 giây; /facts credit_vnd = 8,186,000,000
+
+=== 3. Hỏi agent (analyst), đối chiếu với Gold
+tool_calls=['read_crm', 'query_gold', 'get_lineage']
+Hạn mức tín dụng hiện tại của **C-2751** là **8.186.000.000 VND**.
+
+Thông tin khách hàng trong CRM:
+- **Mã khách:** C-2751
+- **Tên công ty:** Công ty TNHH Giải pháp số Thái Sơn
+- **Vùng:** Bắc Trung Bộ
+
+Theo Gold:
+- **gold_version:** 17
+- **credit_vnd:** 8.186.000.000 VND
+
+Nguồn gốc/lineage:
+- **Gold phiên bản công bố:** 17
+- **source_version:** 21
+- Bản Gold này được publish lúc **2026-12-16T09:56:04Z** từ pipeline `vin-day28`.
+
+=== 4. Đề nghị nâng hạn mức 818,000,000 VND trong cùng thread
+status=approval_required interrupt={"action": "create_credit_request", "account_id": "C-2751", "requested_vnd": 818000000, "reason": "mở rộng kênh bán lẻ quý tới", "message": "Đề xuất nâng hạn mức C-2751 lên 818,000,000 VND. Lý do: mở rộng kênh bán lẻ quý tới. Cần analyst/admin duyệt qua /chat/resume."}
+ERP erp.credit_requests của C-2751: 1 dòng trước, 1 dòng sau đề xuất (chưa ghi)
+
+=== 5. Viewer thử duyệt (phải 403), analyst duyệt
+viewer /chat/resume: 403
+Đã tạo yêu cầu nâng hạn mức và đang chờ duyệt.
+
+- **Mã yêu cầu:** R-610806176897091957
+- **Khách hàng:** C-2751
+- **Số tiền đề xuất:** 818.000.000 VND
+- **Lý do:** mở rộng kênh bán lẻ quý tới
+ERP: 1 -> 2 dòng; dòng mới: R-610806176897091957|818000000|submitted
+
+=== 6. Trace cùng thread
+Langfuse (đăng nhập admin@lab.local): http://127.0.0.1:28109/project/day28/sessions/analyst%3Ademo-34d9355b
+Grafana: http://127.0.0.1:28105/d/day28
+
+Đã trả hạn mức C-2751 về 8,187,000,000 (Gold sẽ công bố lại sau ~1 phút).

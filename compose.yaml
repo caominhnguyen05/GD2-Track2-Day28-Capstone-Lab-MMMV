@@ -362,8 +362,14 @@ services:
       LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
       LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
       TELEMETRY_ENABLED: "false"
+      # Web (Next.js) và worker nghe theo HOSTNAME. Docker đặt HOSTNAME = ID container nên 127.0.0.1 bị từ chối
+      # và healthcheck không bao giờ đạt. Nghe trên mọi địa chỉ, cổng vẫn chỉ mở ra 127.0.0.1 của máy.
+      HOSTNAME: 0.0.0.0
     networks: [core-net, obs-net]
     mem_limit: 1500m
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3030/api/health >/dev/null"]
 
   langfuse-web:
     <<: *langfuse
@@ -398,9 +404,10 @@ services:
   prometheus:
     profiles: [observability]
     image: prom/prometheus:v3.5.0
-    entrypoint: ["/bin/sh", "-c", "printf %s \"$$QDRANT_API_KEY\" > /tmp/qdrant-key; exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=2d --web.enable-lifecycle"]
+    entrypoint: ["/bin/sh", "-c", "printf %s \"$$QDRANT_API_KEY\" > /tmp/qdrant-key; printf %s \"$$LITELLM_METRICS_KEY\" > /tmp/litellm-key; exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.retention.time=2d --web.enable-lifecycle"]
     environment:
       QDRANT_API_KEY: ${QDRANT_API_KEY}
+      LITELLM_METRICS_KEY: ${METRICS_SCRAPE_KEY}
     volumes: [./observability/prometheus:/etc/prometheus:ro, prometheus:/prometheus]
     ports: ["127.0.0.1:28106:9090"]
     networks: [core-net, agents-net, sandbox-net, obs-net]

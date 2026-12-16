@@ -1,0 +1,16 @@
+# Đối chiếu hash commit trên nhánh platform/cp6-cp7-report
+# Thông điệp commit được viết lại (bỏ dòng ký tên) trước khi push; nội dung mã không đổi: tree hash giống hệt.
+# Log thô trong evidence/ ghi hash cũ. Kiểm: git rev-parse <hash mới>^{tree}
+hash_cũ  hash_mới  tree
+9434f70  33ee3d9  6b86449a568376b37dc3ff1e4d4732f39ad25c61
+6b4e400  2db8bde  845b06677498f0dea78ba110f799c16adc230aad
+ecdfa86  989a8a5  e53a7ae00a4628587b631dd6469855612378429f
+e55672f  4389ff7  67656d6c09e9f52bc2b5ce79d4291dc89d7371e9
+2a7dd42  6788be7  20b30f27dd6feb5cc2b3342ef73cc738127ac9b7
+b6d9036  ed649fe  d9f26b0185063a029d851bd5298da961751c7d3a
+a9ba393  ef843f2  37918b1a78c191079f7b9ea7c2a3e7e87852edfb
+4d4ce0f  fcbf3ba  18d2eda9c7a606525fe3de72f3c5c277e42cf8d8
+e349945  016c8a6  1098b4260318abd993d70979e4c6cb27bdf795b0
+83e52e3  3f9f1fa  5f7b4c9e638a72edab4a2dd4176c54c969c47bca
+78d9ad8  beab50c  229f5b9d824c568f1e846c0ac7839803fd417c79
+e61ebb7  e2b483a  e93bca40d3d19823b3ccdedba29a91ce697e77d7

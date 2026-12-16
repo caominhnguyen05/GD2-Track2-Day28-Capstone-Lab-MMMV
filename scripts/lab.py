@@ -78,7 +78,7 @@ def verify_core(log):
     bad, _ = http(28108, "/v1/models", "sk-invalid-day28-probe", allowed=(401,))
     log(f"LiteLLM liveliness={status} wrong key={bad}")
     virtual_keys()
-    log("Virtual keys with budget verified: agent-api, research-agent, pipeline, mcp-knowledge")
+    log("Virtual keys with budget verified: agent-api, research-agent, pipeline, mcp-knowledge, prometheus")
     embedding_key = env["PIPELINE_EMBED_KEY"]
     query = f"""SELECT count(*) FROM "LiteLLM_SpendLogs" WHERE api_key='{token_hash(embedding_key)}'
                 AND call_type IN ('embedding','aembedding') AND spend=0 AND total_tokens>0;"""
