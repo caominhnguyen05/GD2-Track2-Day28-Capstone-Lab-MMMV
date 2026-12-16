@@ -31,9 +31,12 @@ def data_checksum(meta):
     return hashlib.sha256("".join(f"{t}.csv:{meta['sha256'][t + '.csv']}\n" for t in TABLES).encode()).hexdigest()
 
 
-def legacy_checksums(meta, data=DATA):
+def legacy_checksums(meta, data=None):
     # Older volumes stored the SHA256 of the whole manifest.json. Before commit 69eb5f1, generate.py wrote
     # documents.json and manifest.json with the platform newline, so on Windows both had CRLF.
+    # Read DATA at call time: a default argument would bind the real .work/data at import, so the unit test
+    # (which patches DATA) passed only when the host data happened to be seed 28.
+    data = DATA if data is None else data
     lf = hashlib.sha256((data / "manifest.json").read_bytes()).hexdigest()
     docs = (data / "documents.json").read_text(encoding="utf-8").replace("\n", "\r\n")
     crlf_meta = dict(meta, sha256=dict(meta["sha256"], **{"documents.json": hashlib.sha256(docs.encode()).hexdigest()}))
