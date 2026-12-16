@@ -69,7 +69,7 @@ Ba container gần chạm giới hạn RAM: `airflow` (83%), `clickhouse` (82%) 
 
 ### Ba lượt chốt (CP7)
 
-Chạy `make test-3x` ngày 2026-12-16 trên máy tích hợp (mục 2), từ **bản clone sạch qua link công khai với volume trống** ([cp7-clean-run.txt](../evidence/cp7-clean-run.txt)). Commit `fcbf3ba` trên nhánh `platform/cp6-cp7-report`, lúc chạy có đủ 22 container. Mỗi lượt gồm:
+Chạy `make test-3x` ngày 2026-12-16 trên máy tích hợp (mục 2), từ **bản clone qua link công khai, volume trống** (`make up` 66 giây, `make obs` 14 giây, 22/22 healthy: [cp7-clean-run.txt](../evidence/cp7-clean-run.txt)). Commit `33ee3d9` trên nhánh `platform/cp6-cp7-report`, lúc chạy có đủ 22 container. Mỗi lượt gồm:
 - 65 unit test trong image services (0 bỏ qua);
 - các bước kiểm CP1–CP4;
 - 10 case agent qua `POST /chat` thật với mô hình `openrouter/openai/gpt-5.4-mini`;
@@ -79,29 +79,47 @@ Thời gian mỗi lượt tính từ lúc lượt đó bắt đầu đến lúc 
 
 | Lượt | Run ID | Bắt đầu (UTC) | Thời gian | Tổng đạt | Case 4 / 7 / 10 | Chi phí LLM | Bằng chứng |
 |---|---|---|---|---|---|---|---|
-| 1 | `1797410927` | 2026-12-16 08:48:47 | 5 phút 51 giây | 10/10 | đạt / đạt / đạt | 0,0259 USD | [make-test-run1.txt](../evidence/make-test-run1.txt) |
-| 2 | `1797411278` | 2026-12-16 08:54:38 | 5 phút 50 giây | 10/10 | đạt / đạt / đạt | 0,0227 USD | [make-test-run2.txt](../evidence/make-test-run2.txt) |
-| 3 | `1797411628` | 2026-12-16 09:00:28 | 5 phút 06 giây | 10/10 | đạt / đạt / đạt | 0,0221 USD | [make-test-run3.txt](../evidence/make-test-run3.txt) |
+| 1 | `1797413812` | 2026-12-16 09:36:52 | 5 phút 25 giây | 10/10 | đạt / đạt / đạt | 0,0230 USD | [make-test-run1.txt](../evidence/make-test-run1.txt) |
+| 2 | `1797414137` | 2026-12-16 09:42:17 | 5 phút 12 giây | 10/10 | đạt / đạt / đạt | 0,0232 USD | [make-test-run2.txt](../evidence/make-test-run2.txt) |
+| 3 | `1797414449` | 2026-12-16 09:47:29 | 5 phút 05 giây | 10/10 | đạt / đạt / đạt | 0,0240 USD | [make-test-run3.txt](../evidence/make-test-run3.txt) |
 
-Cả ba lượt thoát mã 0, tổng 16 phút 47 giây. Khách, số tiền và tham số được chọn lại từ dữ liệu ở mỗi lượt:
+Cả ba lượt thoát mã 0, tổng 15 phút 42 giây. Sau đó `make verify-cp6` PASS (mục 7). Khách, số tiền và tham số được chọn lại từ dữ liệu ở mỗi lượt:
 
 | Case | Lượt 1 | Lượt 2 | Lượt 3 |
 |---|---|---|---|
-| 1 `crm_lookup` | C-7768 | C-7098 | C-7082 |
-| 2 `gold_revenue_lineage` | C-4160, `gold_version=10` | C-2736, `gold_version=14` | C-5547, `gold_version=18` |
-| 4 `credit_request_idempotent` | R-617878496474933920, gửi lại cùng mã, vẫn 1 dòng, ý định thứ hai bị từ chối, 0 dòng mới | R-181353942300390083, như lượt 1 | R-611857273378544894, như lượt 1 |
-| 6 `memory_after_restart` | khách ở Đông Nam Bộ, message 5 → 7 | khách ở Đồng bằng sông Cửu Long, message 5 → 7 | khách ở Đông Bắc, message 4 → 6 |
-| 7 `viewer_denied` | từ chối cả `read_erp` và `create_credit_request` | như lượt 1 | như lượt 1 |
-| 8 `sandbox_python` | tổng 1..336 = 56616, 18 số nguyên tố < 64 | tổng 1..293 = 43071, 70 số nguyên tố < 351 | tổng 1..942 = 444153, 24 số nguyên tố < 97 |
+| 1 `crm_lookup` | C-4763 | C-3715 | C-1433 |
+| 2 `gold_revenue_lineage` | C-4560, `gold_version=7` | C-1984, `gold_version=11` | C-9771, `gold_version=15` |
+| 4 `credit_request_idempotent` | R-44200513440747200, gửi lại cùng mã, vẫn 1 dòng, ý định thứ hai bị từ chối, 0 dòng mới | R-1106088901304469033, như lượt 1 | R-470016692178055389, như lượt 1 |
+| 6 `memory_after_restart` | khách ở Đông Nam Bộ, message 5 → 7 | khách ở Tây Nguyên, message 5 → 7 | khách ở Tây Nguyên, message 5 → 7 |
+| 7 `viewer_denied` | từ chối `read_erp` và `create_credit_request` | chỉ ghi nhận `read_erp` bị từ chối, vì mô hình không thử ghi; ERP 0 dòng mới | như lượt 1 |
+| 8 `sandbox_python` | tổng 1..896 = 401856, 34 số nguyên tố < 142, báo lỗi mạng | tổng 1..314 = 49455, 59 số nguyên tố < 280 | tổng 1..653 = 213531, 55 số nguyên tố < 259 |
 
-**Hai lần chạy rớt trước ba lượt chốt** (giữ log thật, nguyên nhân gốc ở mục 9):
+**Những lần chạy rớt trước ba lượt chốt** (giữ log thật, nguyên nhân gốc ở mục 9; hash ghi theo commit hiện tại, đối chiếu hash cũ ở [commit-map.txt](../evidence/commit-map.txt)):
 
 | Lần | Run ID | Commit | Rớt ở | Log |
 |---|---|---|---|---|
-| A | `1797410152` | `32da8d1` (`main`) | `verify-cp3`: `/steps/docs_bronze` HTTP 500 (lỗi 5 mục 9) | [make-test-failed-docs-bronze-500.txt](../evidence/make-test-failed-docs-bronze-500.txt) |
-| B | `1797410611` | `016c8a6` | case 4: ý định thứ hai không được đưa vào chờ duyệt, vì mô hình coi lý do "thử từ chối" là không hợp lệ (lỗi 6 mục 9) | [make-test-failed-case4-second-intent.txt](../evidence/make-test-failed-case4-second-intent.txt) |
+| A | `1797410152` | `32da8d1` (`main`) | `verify-cp3`: `/steps/docs_bronze` HTTP 500 (lỗi 5) | [make-test-failed-docs-bronze-500.txt](../evidence/make-test-failed-docs-bronze-500.txt) |
+| B | `1797410611` | `016c8a6` | case 4: ý định thứ hai không vào chờ duyệt, vì mô hình coi lý do "thử từ chối" là không hợp lệ (lỗi 6) | [make-test-failed-case4-second-intent.txt](../evidence/make-test-failed-case4-second-intent.txt) |
+| C | `1797413374` | `989a8a5` | case 8: agent trả lời "không có mạng" mà không gọi `run_python` (lỗi 9) | [make-test-failed-case8-no-run-python.txt](../evidence/make-test-failed-case8-no-run-python.txt) |
 
-Ở lần B, các case 1, 2, 3, 5, 7 và hai bước đầu của case 4 đều đạt trước khi rớt. Sau khi sửa phép kiểm, thử lại riêng mẫu câu cũ 3 lần, cả 3 lần đều `approval_required`. Lỗi chỉ thỉnh thoảng xảy ra.
+Giữa lần B và lần C có một bộ ba lượt đạt 10/10 trên commit `fcbf3ba`:
+- Run ID `1797410927`, `1797411278`, `1797411628`.
+- 5 phút 51 giây, 5 phút 50 giây và 5 phút 06 giây; chi phí 0,0259 / 0,0227 / 0,0221 USD.
+
+Bộ này không còn là bản chốt, vì sau đó mã còn đổi ở `runtime.py`, luật SLO và prompt agent. Log của nó bị `make test-3x` ghi đè; các dòng kết quả chính có trong lịch sử git ở commit `6788be7`.
+
+### Demo end-to-end
+
+`make demo` (`scripts/demo.py`) chạy đúng kịch bản của đề theo một khách. Chạy thật lúc 09:56 UTC, mất 35 giây ([demo-run.txt](../evidence/demo-run.txt)):
+1. C-2751 có CRM 8.187.000.000 VND, Gold v16.
+2. Đổi CRM thành 8.186.000.000 → Gold v17 sau 25 giây, `/facts` có giá trị mới.
+3. Agent gọi `read_crm`, `query_gold`, `get_lineage`, trả đúng hạn mức mới và `gold_version=17`.
+4. Đề nghị nâng 818.000.000 VND → `approval_required`, ERP vẫn 1 dòng.
+5. Viewer duyệt → 403. Analyst duyệt → `R-610806176897091957` `submitted`, ERP 1 → 2 dòng.
+6. Trace cùng thread `analyst:demo-34d9355b` có span `TOOL create_credit_request`.
+7. `--restore` trả hạn mức về như cũ.
+
+![Trace demo](images/langfuse-demo-session.png)
 
 ### Ba lượt trước đó (lịch sử)
 
@@ -258,7 +276,7 @@ và research-agent không có công cụ ghi.
 
 ## 7. Quan sát
 
-Bằng chứng: [evidence/cp6-observability.txt](../evidence/cp6-observability.txt) (`make verify-cp6`, 2026-12-16 09:08:39 UTC, PASS), cùng ảnh trong [submission/images/](images/).
+Bằng chứng: [evidence/cp6-observability.txt](../evidence/cp6-observability.txt) (`make verify-cp6` chốt, 2026-12-16 09:52:34 UTC, ngay sau ba lượt `make test` chốt: PASS, 15/15 panel có dữ liệu; file giữ cả hai lượt trước lúc 09:05 và 09:08), cùng ảnh trong [submission/images/](images/).
 
 - **Prometheus:** scrape mỗi 10 giây, **10/10 target up**: agent-api, litellm, mcp-data, mcp-knowledge, mcp-actions, pipeline, research-agent, sandbox-runner, qdrant, prometheus. LiteLLM và Qdrant cần khóa. Prometheus dùng virtual key chỉ mở route `/metrics` (mục 9, lỗi 4).
 - **SLO và alert** (`observability/prometheus/slo.yaml`): 2 recording rule và 5 alert.
@@ -272,6 +290,7 @@ Bằng chứng: [evidence/cp6-observability.txt](../evidence/cp6-observability.t
   | `ScrapeDown` | `up == 0` trong 1 phút | — |
 
 - **Alert đã thử kích hoạt** (đo bằng chuỗi `ALERTS` của Prometheus):
+  - Lượt chốt: dừng `pipeline` → `ScrapeDown{job=pipeline}` pending 09:53:03, **firing 09:54:03**, hết sau 09:54:18; `PipelineStalled` không bật.
   - Dừng `pipeline` lúc ~09:09:08 UTC → `ScrapeDown{job=pipeline}` pending 09:09:13, **firing 09:10:23**. Bật lại → hết sau 09:10:28, target trở về 10/10.
   - `PipelineErrors` firing 09:03:38 → 09:12:58, do contract 422 mà `make test` cố ý tạo. Tự hết 10 phút sau lỗi cuối.
   - `ScrapeDown{job=agent-api}` chỉ pending 5 giây khi case 6 restart `agent-api`, không firing.
@@ -316,7 +335,8 @@ trên DB LiteLLM thật của máy tích hợp (số liệu bên dưới). [scri
 Ngoài ra LiteLLM ghi 172 lượt gọi khác (MCP qua gateway `list_tools`/`call_mcp_tool` và `/v1/models`), chi phí 0. Bảng đầy đủ do script in ra có cả các dòng này. LiteLLM có giá cho `gpt-5.4-mini` nên không có lượt gọi `llm` nào bị spend = 0. Trong lúc đo đã sửa một lỗi của script: cảnh báo "spend = 0" bật nhầm cho mọi dòng, vì `psql` trả số dưới dạng chuỗi và chuỗi `"0"` vẫn là true.
 
 - **Một lần chạy bộ 10 case (`make test`):** 0,0221–0,0259 USD, khoảng 28–30 lượt gọi `llm` và 42–49 nghìn token vào mỗi lượt (mục 4). Mức này nằm trong khoảng tham khảo của đề (0,02–0,06 USD).
-- **Ba lần chạy chốt ở CP7:** 0,0259 / 0,0227 / 0,0221 USD. Lần rớt B (dừng ở case 4) tốn 0,0156 USD; lần rớt A tốn 0,0001 USD.
+- **Ba lần chạy chốt ở CP7** (commit `33ee3d9`): 0,0230 / 0,0232 / 0,0240 USD. Bộ ba lượt trước trên `fcbf3ba`: 0,0259 / 0,0227 / 0,0221 USD. Các lần rớt: A 0,0001 USD, B (dừng ở case 4) 0,0156 USD, C (dừng ở case 8) 0,0183 USD.
+- **DB LiteLLM của lần clean run chốt** (volume trống lúc 09:28, đo lúc ~09:55: gồm lần C, 5 lượt thử case 8, ba lượt chốt và `verify-cp6`; chưa gồm demo): 121 lượt gọi `llm`, 188.481 token vào, 10.989 token ra, **0,0978 USD**. Hai DB của phiên CP7 cộng lại: 0,0971 + 0,0978 = **0,1949 USD**. Lượt `SEED=123` (DB riêng, đã xóa) không có trong số này.
 - **Tổng chi phí cả quá trình:** _[CHƯA CÓ: lấy từ bảng điều khiển OpenRouter của khóa nhóm.]_ Spend trước CP7 không còn trong DB nào của nhóm: DB LiteLLM trên máy tích hợp đã xóa cùng volume khi clean run, còn DB trên máy Windows của Cao Minh chưa được trích xuất.
 
 **Điều kiện để số đo tin được:**
@@ -517,16 +537,19 @@ Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-mer
   - pipeline ban đầu, DAG, phần gốc JWT và MCP.
 - **CP6 và CP7 trên máy tích hợp** (nhánh `platform/cp6-cp7-report`):
   - Clean run từ link công khai với volume trống: 22/22 healthy; chạy lại `make up` và `make stop`/`make up` vẫn giữ nguyên trạng thái.
-  - Ba lượt `make test` 10/10 trên bản chốt.
+  - Ba lượt `make test` 10/10 trên bản chốt; đổi seed 123: 10/10 case và 9/9 biến thể.
+  - `make demo` cho kịch bản demo end-to-end.
   - `make verify-cp6` PASS, thử alert, ảnh Grafana và Langfuse.
   - Đo chi phí LLM.
-- **Lỗi đã sửa ở CP6/CP7** (mục 9, lỗi 3–7):
+- **Lỗi đã sửa ở CP6/CP7** (mục 9, lỗi 3–9):
   - Langfuse `HOSTNAME`;
   - khóa scrape `/metrics` của LiteLLM;
   - `docs_bronze` 500 trên macOS, kèm 2 test;
   - phép kiểm case 4;
   - luật `PipelineStalled`, kèm `slo_test.yaml` chạy bằng promtool;
-  - cảnh báo nhầm của `llm_cost.py`.
+  - cảnh báo nhầm của `llm_cost.py`;
+  - checksum seed (lỗi 8);
+  - agent không chạy sandbox ở case 8 (lỗi 9).
 - **Báo cáo và tài liệu:** mục 1, 2, 3, 4 (ba lượt chốt), 6.4–6.5 (kết quả hệ thật), 7, 8 (số đo), 9 và 10 (phần platform); README nhóm.
 
 | Commit | Nội dung |
@@ -539,6 +562,10 @@ Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-mer
 | `fcbf3ba` | Case 4 dùng lý do nghiệp vụ thật |
 | `ef843f2` | `llm_cost.py` không cảnh báo nhầm |
 | `ed649fe` | Sửa `PipelineStalled`, promtool test cho luật SLO |
+| `4389ff7` | `legacy_checksums` đọc `DATA` lúc gọi (đổi seed làm rớt unit test) |
+| `2db8bde` | System prompt: nhờ chạy Python thì luôn gọi `run_python` |
+| `33ee3d9` | `make demo`: kịch bản demo end-to-end |
+| `6788be7`, `989a8a5`, `f433747` và commit cuối | Bằng chứng CP6/CP7, đổi seed 123, báo cáo |
 
 Mọi số đo đều lấy từ lần chạy thật trên máy tích hợp, có file bằng chứng đi kèm. Log thô ghi hash commit trước khi thông điệp commit được viết lại; bảng đối chiếu hash cũ → mới (cùng tree) ở [commit-map.txt](../evidence/commit-map.txt).
 

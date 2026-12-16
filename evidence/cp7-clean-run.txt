@@ -115,3 +115,39 @@ obs exit 0 at 2026-12-16T08:35:37Z
 Sau: giống hệt trạng thái trước (diff rỗng), 22/22 healthy.
 Hỏi tiếp trong thread cp7-idem: agent nhắc đúng câu hỏi trước (C-1001), trả C-1007 đúng CRM 1.255.000.000 VND; thread 5 -> 10 message.
 Ghi chú: make stop chỉ dừng service lõi; nhóm observability (profile) vẫn chạy, make obs xác nhận healthy.
+
+## Clean run chốt: volume trống lần nữa, commit 989a8a5 (cũ ecdfa86), rồi make test-3x trên 33ee3d9 (cũ 9434f70)
+final clean run commit ecdfa86 start 2026-12-16T09:28:06Z
+volumes left:        0
+make up start 2026-12-16T09:28:11Z
+Seed loaded: 28 [200, 2000, 300]
+make up exit 0 at 2026-12-16T09:29:17Z
+make obs start 2026-12-16T09:29:17Z
+make obs exit 0 at 2026-12-16T09:29:31Z
+healthy: 22/22
+SERVICE           STATUS
+agent-api         Up 40 seconds (healthy)
+airflow           Up 45 seconds (healthy)
+clickhouse        Up 13 seconds (healthy)
+connect           Up About a minute (healthy)
+grafana           Up 8 seconds (healthy)
+kafka             Up About a minute (healthy)
+langfuse-web      Up 7 seconds (healthy)
+langfuse-worker   Up 8 seconds (healthy)
+litellm           Up About a minute (healthy)
+mcp-actions       Up 45 seconds (healthy)
+mcp-data          Up 45 seconds (healthy)
+mcp-knowledge     Up 45 seconds (healthy)
+minio             Up About a minute (healthy)
+pipeline          Up 45 seconds (healthy)
+postgres          Up About a minute (healthy)
+prometheus        Up 13 seconds (healthy)
+qdrant            Up About a minute (healthy)
+redis             Up 13 seconds (healthy)
+register-cdc      Exited (0) 47 seconds ago
+research-agent    Up 39 seconds (healthy)
+sandbox-runner    Up 45 seconds (healthy)
+scheduler         Up 25 seconds (healthy)
+vllm-embedding    Up About a minute (healthy)
+healthy: 22/22
+Ghi chú: lượt test-3x đầu trên 989a8a5 rớt ở case 8 (evidence/make-test-failed-case8-no-run-python.txt); sửa prompt (2db8bde), restart agent-api rồi chạy lại test-3x trên cùng volume: 3/3 đạt.

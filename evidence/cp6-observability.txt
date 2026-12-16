@@ -1,13 +1,21 @@
-2026-12-16T09:08:39+00:00
+2026-12-16T09:52:34+00:00
 Prometheus 10/10 targets up: agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner
 SLO rules loaded: 7 rules, alerts ['ChatAvailabilityLow', 'ChatLatencyHigh', 'PipelineErrors', 'PipelineStalled', 'ScrapeDown']
 Grafana panels 15, with data 15
-Langfuse trace agent-chat sessionId=analyst:obs-1797412119 spans=['CHAT', 'TOOL get_lineage', 'TOOL query_gold', 'TOOL read_crm']
+Langfuse trace agent-chat sessionId=analyst:obs-1797414754 spans=['CHAT', 'TOOL query_gold', 'TOOL read_crm']
 Langfuse has LiteLLM trace litellm-acompletion
 pipeline stopped: ScrapeDown{job=pipeline} firing
 pipeline restarted: ScrapeDown cleared
 PASS
 
+## Thời điểm alert của lượt verify-cp6 chốt (commit 33ee3d9, cũ 9434f70; truy vấn ALERTS, bước 5 giây)
+PipelineErrors             firing   09:45:13–09:56:48 UTC
+ScrapeDown       pipeline  firing   09:54:03–09:54:18 UTC
+ScrapeDown       pipeline  pending  09:53:03–09:53:58 UTC
+pipeline dừng ~09:53 -> ScrapeDown{job=pipeline} pending 09:53:03, firing 09:54:03; bật lại -> hết sau 09:54:18. PipelineStalled không pending, không firing.
+PipelineErrors firing do contract 422 cố ý trong make test (lần cuối lượt 3), tự hết 10 phút sau.
+
+# ---- Lượt verify-cp6 trước (09:05 và 09:08 UTC, trước khi sửa PipelineStalled) ----
 ## Thời điểm alert chuyển trạng thái (truy vấn ALERTS trên Prometheus, bước 5 giây)
 Lượt verify-cp6 thứ nhất (luật PipelineStalled cũ dùng absent()):
   pipeline dừng ~09:06:08 UTC -> ScrapeDown{job=pipeline} pending 09:06:13, firing 09:07:13; bật lại -> hết sau 09:07:18

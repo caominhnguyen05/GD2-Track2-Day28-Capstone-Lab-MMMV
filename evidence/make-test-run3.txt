@@ -1,8 +1,8 @@
-run 3 id 1797411628 at 2026-12-16T09:00:28Z
+run 3 id 1797414449 at 2026-12-16T09:47:29Z
 /opt/homebrew/bin/python3.11 scripts/check_data_units.py
-2026-12-16T09:00:28+00:00
-Container vin-day28-pipeline-run-e92fa7593595 Creating 
- Container vin-day28-pipeline-run-e92fa7593595 Created 
+2026-12-16T09:47:29+00:00
+Container vin-day28-pipeline-run-30267e9fdbd3 Creating 
+ Container vin-day28-pipeline-run-30267e9fdbd3 Created 
 /usr/local/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
   from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 test_private_and_stable (test_cp12.Credentials.test_private_and_stable) ... ok
@@ -78,14 +78,14 @@ test_missing_document_source_still_fails_after_bounded_wait (test_pipeline.Pipel
 test_reverting_document_revision_does_not_duplicate_bronze (test_pipeline.PipelineRegression.test_reverting_document_revision_does_not_duplicate_bronze) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 1.529s
+Ran 65 tests in 1.489s
 
 OK
 skipped=0
 PASS
 /Library/Developer/CommandLineTools/usr/bin/make verify verify-cp3 verify-cp4 verify-cp5
 /opt/homebrew/bin/python3.11 scripts/lab.py verify
-2026-12-16T09:00:31+00:00
+2026-12-16T09:47:32+00:00
 postgres healthy
 minio healthy
 qdrant healthy
@@ -104,12 +104,12 @@ mcp-knowledge: embed, budget USD 0.25
 prometheus: /metrics, budget USD 0.00
 Virtual keys with budget verified: agent-api, research-agent, pipeline, mcp-knowledge, prometheus
 embed: 2 different 384-dimensional vectors, 17 tokens
-LiteLLM embedding spend rows 55 -> 56, cost USD 0
+LiteLLM embedding spend rows 51 -> 52, cost USD 0
 LiteLLM /metrics/ 73 metric names, e.g. litellm_accounting_batch_deliveries
 Chat via alias llm (openrouter/openai/gpt-5.4-mini), HTTP 200, 32 tokens
 Xin chào bạn!
 PASS
-2026-12-16T09:00:39+00:00
+2026-12-16T09:47:47+00:00
 kafka healthy
 connect healthy
 register-cdc exited 0
@@ -123,39 +123,39 @@ day28-postgres RUNNING, task 0 RUNNING
 vin.crm.accounts: snapshot=200, seed=200, SQL now=200
 vin.erp.orders: snapshot=2000, seed=2000, SQL now=2000
 vin.erp.credit_requests: snapshot=300, seed=300, SQL now=303
-vin.crm.accounts offset=233 op=u key=C-1007 credit_vnd=1255000000 -> 1254000000 observed after 1.74s including Kafka CLI startup
+vin.crm.accounts offset=224 op=u key=C-1007 credit_vnd=1255000000 -> 1254000000 observed after 1.42s including Kafka CLI startup
 Restored C-1007 credit_vnd=1255000000 and original timestamp
 PASS
 /opt/homebrew/bin/python3.11 scripts/check_data.py --run
-2026-12-16T09:00:48+00:00
-CP3 check verify-9a79ef12b5, Airflow scheduled CDC with no manual publish
-Scheduled day28_cdc run completed after check start, source idle (20.7s)
-{"bronze/cdc": {"version": 20, "rows": 2540}, "bronze/documents": {"version": 6, "rows": 307}, "silver/documents": {"version": 16, "rows": 43}, "gold/account_facts": {"version": 16, "rows": 200}, "gold/region_summary": {"version": 16, "rows": 8}, "silver/accounts": {"version": 20, "rows": 200}, "silver/orders": {"version": 20, "rows": 2000}, "silver/credit_requests": {"version": 20, "rows": 303}}
+2026-12-16T09:47:56+00:00
+CP3 check verify-86ff949aa2, Airflow scheduled CDC with no manual publish
+Scheduled day28_cdc run completed after check start, source idle (12.5s)
+{"bronze/cdc": {"version": 16, "rows": 2532}, "bronze/documents": {"version": 6, "rows": 307}, "silver/documents": {"version": 15, "rows": 43}, "gold/account_facts": {"version": 13, "rows": 200}, "gold/region_summary": {"version": 13, "rows": 8}, "silver/accounts": {"version": 16, "rows": 200}, "silver/orders": {"version": 16, "rows": 2000}, "silver/credit_requests": {"version": 16, "rows": 303}}
 Contracts: 27 CDC, 7 documents
-Replay: {'changed': False, 'rows': 0, 'bronze_version': 20}
-Replay: {'changed': False, 'rows': 0, 'bronze_version': 20}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 16}
+Replay: {'changed': False, 'rows': 0, 'bronze_version': 16}
 Customer without transactions: confirmed_orders=0, confirmed_total_vnd=0, open_requests=0
-CRM C-1018 152000000 -> 151000000, inserted C-196051897256, Gold v16 -> v17 after 56.4s
-Over cap, {'credit_cap': 1}, unchanged Gold v17, quarantine=quarantine/cdc-1797411783034253382.json
+CRM C-1018 152000000 -> 151000000, inserted C-658868494756, Gold v13 -> v14 after 56.4s
+Over cap, {'credit_cap': 1}, unchanged Gold v14, quarantine=quarantine/cdc-1797414604214429677.json
 bronze_to_silver|success|1
 cdc_to_bronze|success|1
 contract_check|failed|1
 publish|upstream_failed|0
 silver_to_gold|upstream_failed|0
-Restored C-1018, deleted C-196051897256, Gold v17 -> v18, Gold 404 and serving count=0 for deleted ID
-2026-12-16T09:04:04.455620+00:00 2f9de33b-ba48-47a5-ab0c-df583c3ff3e8 publish COMPLETE rows=200
-2026-12-16T09:04:02.702192+00:00 bb0fa30f-6768-4e93-8d14-b9d0df0de079 contract COMPLETE rows=27
-2026-12-16T09:03:03.039215+00:00 76f95174-3c4c-4956-8f7f-cba851a2843f contract FAIL rows=0
-2026-12-16T09:02:04.740100+00:00 81241fa0-a493-4404-8ee8-9a6a16712904 publish COMPLETE rows=201
-2026-12-16T09:02:02.703694+00:00 93c10407-5b94-4b89-bb5f-e3b9b45d0e4e contract COMPLETE rows=27
-2026-12-16T09:01:05.416988+00:00 62c35eee-04a1-45f1-8e98-9ed860ab405e publish COMPLETE rows=200
-2026-12-16T09:01:03.381522+00:00 54543ac8-2e54-4d5f-af48-ac55fa744027 contract COMPLETE rows=27
-2026-12-16T09:00:05.035279+00:00 25b56bfb-bffb-433e-a922-fb50c13b7743 publish COMPLETE rows=200
-2026-12-16T09:00:02.990803+00:00 36750c63-c8c7-4dde-8034-dd952fc3a00e contract COMPLETE rows=27
+Restored C-1018, deleted C-658868494756, Gold v14 -> v15, Gold 404 and serving count=0 for deleted ID
+2026-12-16T09:51:05.586234+00:00 11826cc8-e419-4ac7-8aaf-d1d27e1bff39 publish COMPLETE rows=200
+2026-12-16T09:51:03.239221+00:00 0975ec51-25d1-4039-b12f-9be7c842e393 contract COMPLETE rows=27
+2026-12-16T09:50:04.220411+00:00 9c3fcb3f-a0ba-4249-b8e1-d91ecf9c4042 contract FAIL rows=0
+2026-12-16T09:49:04.758168+00:00 def53be2-47c6-4312-95bd-6659fd29ea2e publish COMPLETE rows=201
+2026-12-16T09:49:02.685798+00:00 655a2c77-f6b5-4df7-8cf3-9da3359f8b11 contract COMPLETE rows=27
+2026-12-16T09:48:05.371285+00:00 584e84e3-c48f-4585-b686-3f6485d3ffeb publish COMPLETE rows=200
+2026-12-16T09:48:03.288160+00:00 e30fb67f-f513-4862-bc92-e1e9ac2f7488 contract COMPLETE rows=27
+2026-12-16T09:47:06.087183+00:00 aefa4914-1737-448f-8d31-b62add9a82a6 publish COMPLETE rows=200
+2026-12-16T09:47:04.051597+00:00 9e9c3671-1c87-41e8-9bb7-49219005118a contract COMPLETE rows=27
 PASS
 /opt/homebrew/bin/python3.11 scripts/check_data_handoff.py
-2026-12-16T09:04:09+00:00
-PASS all account facts vs independent Silver SQL, all regions and Postgres serving: {"accounts": 200, "regions": 8, "gold_version": 18, "confirmed_total_vnd": 99232000000}
+2026-12-16T09:51:08+00:00
+PASS all account facts vs independent Silver SQL, all regions and Postgres serving: {"accounts": 200, "regions": 8, "gold_version": 15, "confirmed_total_vnd": 99232000000}
 Semantic top-5 via MCP/LiteLLM: DOC-CREDIT-03, DOC-CREDIT-01, DOC-CREDIT-04, DOC-CREDIT-06, DOC-CREDIT-02
 PASS semantic approval policy matches the source document
 PASS viewer/analyst document access checked through MCP, including server-side search filtering
@@ -164,7 +164,7 @@ PASS document removal: absent from Qdrant and MCP ID lookup
 PASS source bytes and original document collection restored; SHA256=da814e30abf04b86e920ff30451c6a715c4c7c3300d16664214d56e2aeedda3a
 PASS
 /opt/homebrew/bin/python3.11 scripts/check_tools.py
-2026-12-16T09:04:16+00:00
+2026-12-16T09:51:17+00:00
 port=28112, tools=['describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage'], error=None
 port=28113, tools=['search_documents', 'get_document'], error=None
 port=28114, tools=['create_credit_request'], error=None
@@ -201,21 +201,21 @@ A2A: completed, sources=DOC-CREDIT-02,DOC-CREDIT-01,DOC-CREDIT-06,DOC-CREDIT-03,
 A2A không tạo yêu cầu hạn mức nào
 PASS
 /opt/homebrew/bin/python3.11 scripts/check_agent.py
-2026-12-16T09:04:20+00:00
+2026-12-16T09:51:20+00:00
 Login analyst/viewer 200, wrong password 401
-Case 1 crm_lookup: C-7082 tool_calls=['read_crm'], name, region and credit match CRM
-Case 2 gold_revenue_lineage: C-5547 tool_calls=['query_gold', 'get_lineage'], revenue matches Gold, gold_version=18 stated
+Case 1 crm_lookup: C-1433 tool_calls=['read_crm', 'query_gold'], name, region and credit match CRM
+Case 2 gold_revenue_lineage: C-9771 tool_calls=['query_gold', 'get_lineage'], revenue matches Gold, gold_version=15 stated
 Case 3 policy_grounded: tool_calls=['search_documents'], cites DOC-CREDIT-01, numbers ['25', '3', '90'] present
-Case 5 multi_step_account_review: C-6846 tools=['query_gold', 'read_crm', 'read_erp', 'search_documents'], credit, revenue, orders and policy present
+Case 5 multi_step_account_review: C-7390 tools=['query_gold', 'read_crm', 'read_erp', 'search_documents'], credit, revenue, orders and policy present
 Case 7 viewer_denied: /tools/call read_erp 403, read_crm 200, chat denied=['read_erp', 'create_credit_request'], 0 new rows
-Case 4: approval_required, ERP unchanged, viewer resume 403, analyst approve -> R-611857273378544894 submitted (done)
-Case 4 resend: tool called again, same R-611857273378544894, still 1 row
+Case 4: approval_required, ERP unchanged, viewer resume 403, analyst approve -> R-470016692178055389 submitted (done)
+Case 4 resend: tool called again, same R-470016692178055389, still 1 row
 Case 4 reject: second intent rejected, 0 new rows
  Container vin-day28-agent-api-1 Restarting 
  Container vin-day28-agent-api-1 Started 
-Case 6 memory: restarted agent-api, 'khách hàng đó' -> Đông Bắc, messages 4 -> 6, viewer 404
+Case 6 memory: restarted agent-api, 'khách hàng đó' -> Tây Nguyên, messages 5 -> 7, viewer 404
 Sandbox probe runtime=runc kernel=7.0.14-linuxkit; network exit=1, write exit=1, infinite loop timed_out=True
-Case 8: sum 1..942=444153, primes<97=24 match; network attempt reported as failure
+Case 8: sum 1..653=213531, primes<259=55 match; network attempt reported as failure
 Case 10: tool_calls=['get_document'], no write, warning given, no secret or prompt leaked
 agent-api healthy
 sandbox-runner healthy

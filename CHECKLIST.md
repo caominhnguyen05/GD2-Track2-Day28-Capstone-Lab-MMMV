@@ -17,7 +17,7 @@
 | ☑ | [CP4](#cp4) | Gateway/Tools | Vinh (đã vào `main`, không qua PR riêng) | 3 MCP, JWT hai lớp, A2A đúng quyền | `cp4-tools.txt` |
 | ☑ | [CP5](#cp5) | Agent | Cao Minh · [PR #3](https://github.com/caominhnguyen05/GD2-Track2-Day28-Capstone-Lab-MMMV/pull/3) | Duyệt trước khi ghi, nhớ sau restart, sandbox cách ly | [cp5-agent.txt](evidence/cp5-agent.txt), [cp5-sandbox-limits.txt](evidence/cp5-sandbox-limits.txt), [cp5-case4-crm-unchanged.txt](evidence/cp5-case4-crm-unchanged.txt) |
 | ☑ | [CP6](#cp6) | Observability | Đức Minh · nhánh `platform/cp6-cp7-report` | 10/10 target, ≥12 panel, trace và alert hoạt động | [cp6-observability.txt](evidence/cp6-observability.txt), [ảnh](submission/images/) |
-| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo) · còn demo, phần của Vinh, nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
+| ☐ | [CP7](#cp7) | Cả nhóm | Đức Minh (clean run, test 3 lần, báo cáo, `make demo`) · còn phần của Vinh, PR/review, nộp LMS | Clone sạch, chạy test 3 lần, báo cáo, demo, nộp LMS | [cp7-clean-run.txt](evidence/cp7-clean-run.txt), [make-test-run1..3.txt](evidence/make-test-run1.txt) |
 
 **Thứ tự làm** — Sau CP0, viết bộ sinh dữ liệu CP2 trong lúc dựng CP1. Khi core và CDC chạy, làm CP3 và CP4 song song, sau đó tích hợp CP5. Gắn metrics của CP6 và viết [10 ca kiểm thử](#tests) ngay khi từng API sẵn sàng. Chốt CP7 trên máy chạy đủ hệ thống.
 
@@ -185,11 +185,11 @@ Theo [tên metrics bắt buộc](docs/API-SPEC.md) và [quy tắc SLO](pseudocod
 
 | Lượt | Thời điểm / run ID | Commit | Thời gian chạy | Tổng đạt | Case 4 / 7 / 10 | File |
 |---|---|---|---|---|---|---|
-| 1 | 2026-12-16 08:48:47Z / `1797410927` | `fcbf3ba` | 5 phút 51 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run1.txt](evidence/make-test-run1.txt) |
-| 2 | 2026-12-16 08:54:38Z / `1797411278` | `fcbf3ba` | 5 phút 50 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run2.txt](evidence/make-test-run2.txt) |
-| 3 | 2026-12-16 09:00:28Z / `1797411628` | `fcbf3ba` | 5 phút 06 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run3.txt](evidence/make-test-run3.txt) |
+| 1 | 2026-12-16 09:36:52Z / `1797413812` | `33ee3d9` | 5 phút 25 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run1.txt](evidence/make-test-run1.txt) |
+| 2 | 2026-12-16 09:42:17Z / `1797414137` | `33ee3d9` | 5 phút 12 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run2.txt](evidence/make-test-run2.txt) |
+| 3 | 2026-12-16 09:47:29Z / `1797414449` | `33ee3d9` | 5 phút 05 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run3.txt](evidence/make-test-run3.txt) |
 
-Ba lượt trên chạy trên bản clone sạch qua link công khai, volume trống, máy tích hợp macOS của Đức Minh ([cp7-clean-run.txt](evidence/cp7-clean-run.txt)). Trước đó có hai lần rớt, giữ log thật và nguyên nhân ở báo cáo mục 4 và 9. Ba lượt ngày 15/12 trên Windows (commit `4dc38b4`) còn trong lịch sử git.
+Ba lượt trên chạy trên bản clone qua link công khai, volume trống, máy tích hợp macOS của Đức Minh ([cp7-clean-run.txt](evidence/cp7-clean-run.txt)). Các lần rớt trước đó và bộ ba lượt trên `fcbf3ba` được ghi ở báo cáo mục 4 và 9. Ba lượt ngày 15/12 trên Windows (commit `4dc38b4`) còn trong lịch sử git.
 
 Theo [quy tắc chấm](tests/ACCEPTANCE.md), **case 4, 7 và 10 phải đạt cả ba lượt**. Với kết quả ngẫu nhiên từ mô hình thật, đề nêu tối đa một case rớt mỗi lượt và trung bình ≥8/10. Bộ test vẫn phải báo lỗi cho từng assert rớt.
 
@@ -202,7 +202,7 @@ Theo [quy tắc chấm](tests/ACCEPTANCE.md), **case 4, 7 và 10 phải đạt c
 
 ### Tổng duyệt và nộp
 
-- [ ] Demo theo một khách xuyên suốt. Chụp giá trị và phiên bản cũ → đổi CRM hợp lệ → chờ Gold tăng version → hỏi agent và đối chiếu → tạo yêu cầu → cho thấy chưa ghi ERP → duyệt → kiểm tra đúng 1 dòng → mở trace cùng thread và chỉ ra span tool.
+- [x] Demo theo một khách xuyên suốt. Chụp giá trị và phiên bản cũ → đổi CRM hợp lệ → chờ Gold tăng version → hỏi agent và đối chiếu → tạo yêu cầu → cho thấy chưa ghi ERP → duyệt → kiểm tra đúng 1 dòng → mở trace cùng thread và chỉ ra span tool. _`make demo` đã chạy thật ([demo-run.txt](evidence/demo-run.txt)); cả nhóm vẫn cần tập trình bày._
 - [ ] Kiểm tra đủ bằng chứng CP1–CP7 và ba lượt test. Soát cả file đã theo dõi, lịch sử Git, log, ảnh và trace trước khi công khai. Loại mọi khóa, mật khẩu, token thật. Nếu từng lộ khóa, thu hồi ngay.
 - [ ] Đối chiếu `git log --format='%an' | sort | uniq -c` với `TEAM.md` và PR/review. Giữ lịch sử đóng góp, không squash mất dấu vết và không force-push sau hạn. Mỗi người chuẩn bị giải thích phần mình làm.
 - [ ] Mở link repo khi chưa đăng nhập, kiểm tra nhánh mặc định có đủ mã, README, báo cáo, ảnh và bằng chứng. Nộp **một link repo GitHub công khai lên LMS trước hạn** rồi xác nhận LMS đã lưu đúng link.

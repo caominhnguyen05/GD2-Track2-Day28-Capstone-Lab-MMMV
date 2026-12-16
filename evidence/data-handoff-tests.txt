@@ -1,6 +1,6 @@
-2026-12-16T09:00:28+00:00
-Container vin-day28-pipeline-run-e92fa7593595 Creating 
- Container vin-day28-pipeline-run-e92fa7593595 Created 
+2026-12-16T09:47:29+00:00
+Container vin-day28-pipeline-run-30267e9fdbd3 Creating 
+ Container vin-day28-pipeline-run-30267e9fdbd3 Created 
 /usr/local/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
   from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 test_private_and_stable (test_cp12.Credentials.test_private_and_stable) ... ok
@@ -76,7 +76,7 @@ test_missing_document_source_still_fails_after_bounded_wait (test_pipeline.Pipel
 test_reverting_document_revision_does_not_duplicate_bronze (test_pipeline.PipelineRegression.test_reverting_document_revision_does_not_duplicate_bronze) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 1.529s
+Ran 65 tests in 1.489s
 
 OK
 skipped=0

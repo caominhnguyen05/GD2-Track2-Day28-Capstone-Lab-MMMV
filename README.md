@@ -29,6 +29,8 @@ make verify-cp6           # 10/10 target, luật SLO, ≥12 panel có dữ liệ
 make test-3x              # CP7: ba lần make test, evidence/make-test-run{1,2,3}.txt
 ```
 
+Demo end-to-end theo một khách: `make demo` (dừng chờ Enter từng bước; `make demo ARGS=--restore` trả hạn mức về cũ ở cuối).
+
 - `make up` tự tạo các biến còn thiếu, tải và kiểm tra SHA-256 của MiniLM, sinh dữ liệu và khởi động dịch vụ. Có thể chạy lại. `make stop` dừng riêng project `vin-day28` và giữ volume.
 - `.llm.env` chỉ được cấp cho LiteLLM. Mặc định dùng `LLM_MODEL=openai/gpt-5.4-mini` với khóa OpenAI. Với khóa OpenRouter, dùng `LLM_MODEL=openrouter/openai/gpt-5.4-mini`. Có thể thay bằng tên model khác theo cú pháp LiteLLM. Sau khi đổi, chạy lại `make up`.
 - `make verify-cp1` kiểm tra hạ tầng và gọi một lượt chat thật nếu có khóa. Khi khóa trống, các bước nội bộ vẫn chạy, CP1 báo `INCOMPLETE` và trả mã khác 0. Không đưa khóa vào Git, ảnh hoặc bản ghi nghiệm thu.
