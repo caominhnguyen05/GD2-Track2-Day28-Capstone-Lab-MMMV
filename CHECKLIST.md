@@ -185,9 +185,9 @@ Theo [tên metrics bắt buộc](docs/API-SPEC.md) và [quy tắc SLO](pseudocod
 
 | Lượt | Thời điểm / run ID | Commit | Thời gian chạy | Tổng đạt | Case 4 / 7 / 10 | File |
 |---|---|---|---|---|---|---|
-| 1 | 2026-12-16 08:48:47Z / `1797410927` | `4d4ce0f` | 5 phút 51 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run1.txt](evidence/make-test-run1.txt) |
-| 2 | 2026-12-16 08:54:38Z / `1797411278` | `4d4ce0f` | 5 phút 50 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run2.txt](evidence/make-test-run2.txt) |
-| 3 | 2026-12-16 09:00:28Z / `1797411628` | `4d4ce0f` | 5 phút 06 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run3.txt](evidence/make-test-run3.txt) |
+| 1 | 2026-12-16 08:48:47Z / `1797410927` | `fcbf3ba` | 5 phút 51 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run1.txt](evidence/make-test-run1.txt) |
+| 2 | 2026-12-16 08:54:38Z / `1797411278` | `fcbf3ba` | 5 phút 50 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run2.txt](evidence/make-test-run2.txt) |
+| 3 | 2026-12-16 09:00:28Z / `1797411628` | `fcbf3ba` | 5 phút 06 giây | 10/10 | ☑ / ☑ / ☑ | [make-test-run3.txt](evidence/make-test-run3.txt) |
 
 Ba lượt trên chạy trên bản clone sạch qua link công khai, volume trống, máy tích hợp macOS của Đức Minh ([cp7-clean-run.txt](evidence/cp7-clean-run.txt)). Trước đó có hai lần rớt, giữ log thật và nguyên nhân ở báo cáo mục 4 và 9. Ba lượt ngày 15/12 trên Windows (commit `4dc38b4`) còn trong lịch sử git.
 

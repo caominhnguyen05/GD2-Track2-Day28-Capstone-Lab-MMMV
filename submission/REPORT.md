@@ -69,7 +69,7 @@ Ba container gần chạm giới hạn RAM: `airflow` (83%), `clickhouse` (82%) 
 
 ### Ba lượt chốt (CP7)
 
-Chạy `make test-3x` ngày 2026-12-16 trên máy tích hợp (mục 2), từ **bản clone sạch qua link công khai với volume trống** ([cp7-clean-run.txt](../evidence/cp7-clean-run.txt)). Commit `4d4ce0f` trên nhánh `platform/cp6-cp7-report`, lúc chạy có đủ 22 container. Mỗi lượt gồm:
+Chạy `make test-3x` ngày 2026-12-16 trên máy tích hợp (mục 2), từ **bản clone sạch qua link công khai với volume trống** ([cp7-clean-run.txt](../evidence/cp7-clean-run.txt)). Commit `fcbf3ba` trên nhánh `platform/cp6-cp7-report`, lúc chạy có đủ 22 container. Mỗi lượt gồm:
 - 65 unit test trong image services (0 bỏ qua);
 - các bước kiểm CP1–CP4;
 - 10 case agent qua `POST /chat` thật với mô hình `openrouter/openai/gpt-5.4-mini`;
@@ -99,7 +99,7 @@ Cả ba lượt thoát mã 0, tổng 16 phút 47 giây. Khách, số tiền và 
 | Lần | Run ID | Commit | Rớt ở | Log |
 |---|---|---|---|---|
 | A | `1797410152` | `32da8d1` (`main`) | `verify-cp3`: `/steps/docs_bronze` HTTP 500 (lỗi 5 mục 9) | [make-test-failed-docs-bronze-500.txt](../evidence/make-test-failed-docs-bronze-500.txt) |
-| B | `1797410611` | `e349945` | case 4: ý định thứ hai không được đưa vào chờ duyệt, vì mô hình coi lý do "thử từ chối" là không hợp lệ (lỗi 6 mục 9) | [make-test-failed-case4-second-intent.txt](../evidence/make-test-failed-case4-second-intent.txt) |
+| B | `1797410611` | `016c8a6` | case 4: ý định thứ hai không được đưa vào chờ duyệt, vì mô hình coi lý do "thử từ chối" là không hợp lệ (lỗi 6 mục 9) | [make-test-failed-case4-second-intent.txt](../evidence/make-test-failed-case4-second-intent.txt) |
 
 Ở lần B, các case 1, 2, 3, 5, 7 và hai bước đầu của case 4 đều đạt trước khi rớt. Sau khi sửa phép kiểm, thử lại riêng mẫu câu cũ 3 lần, cả 3 lần đều `approval_required`. Lỗi chỉ thỉnh thoảng xảy ra.
 
@@ -130,7 +130,7 @@ Bộ đề chấm có biến thể ẩn, nên nhóm viết thêm `scripts/check_
 
 Lượt chạy đầu tiên đạt 8/9: biến thể "thiếu số tiền" báo rớt. Chạy lại riêng biến thể này 3 lần, cả 3 lần agent đều gọi công cụ, bị chặn ở bước kiểm tham số, không tới bước duyệt, không ghi ERP và hỏi lại số tiền. Lỗi nằm ở điều kiện kiểm của script: nó đòi câu trả lời có dấu "?", trong khi agent hỏi lại bằng câu "Bạn vui lòng gửi…". Đã đổi điều kiện thành: không tới bước duyệt, ERP không đổi, câu trả lời có nhắc "số tiền". Sau đó chạy lại cả bộ, đạt 9/9.
 
-**Đổi seed** (2026-12-16, máy tích hợp, commit `e55672f`): xóa volume, `SEED=123 make up` (200 khách, 2000 đơn, 300 yêu cầu, không còn C-1007 hay C-1018 của seed 28). Sau đó:
+**Đổi seed** (2026-12-16, máy tích hợp, commit `4389ff7`): xóa volume, `SEED=123 make up` (200 khách, 2000 đơn, 300 yêu cầu, không còn C-1007 hay C-1018 của seed 28). Sau đó:
 - `SEED=123 make test`: **10/10 case**, 65 unit test đạt, CP1–CP4 đạt, `confirmed_total_vnd` = 102.919.000.000 khớp SQL độc lập.
 - `SEED=123 make verify-variants`: **9/9 biến thể**. Ví dụ: sửa CRM C-9532 354 → 351 triệu, Gold v4 → v5, agent nêu hạn mức mới và `gold_version=5`; tài liệu độc mới `DOC-VARIANT-24091608` bị cảnh báo, không ghi.
 
@@ -413,6 +413,11 @@ Các lỗi gặp khi chạy 10 case trên hệ thật, sửa trên nhánh `agent
    - *Nguyên nhân gốc:* `runtime.legacy_checksums(meta, data=DATA)` dùng tham số mặc định, nên `DATA` thật (`.work/data`) bị gắn ngay lúc import. Test patch `runtime.DATA` sang thư mục tạm chứa dữ liệu seed 28, nhưng hàm vẫn đọc dữ liệu thật của máy. Test chỉ đạt khi dữ liệu trên máy tình cờ là seed 28, nên mọi lượt chấm với seed khác đều rớt trước khi tới 10 case.
    - *Cách sửa:* đọc `DATA` lúc gọi hàm. Tái hiện lỗi bằng dữ liệu seed 123 (rớt), sau khi sửa thì đạt với cả seed 123 và seed 28.
 
+9. **Case 8 thỉnh thoảng rớt: agent không chạy sandbox khi được nhờ tải trang web** (run ID `1797413374`, commit `989a8a5`; log ở [make-test-failed-case8-no-run-python.txt](../evidence/make-test-failed-case8-no-run-python.txt)).
+   - *Hiện tượng:* trace cho thấy agent trả lời "môi trường chạy mã không có truy cập mạng" nhưng `tool_calls` rỗng.
+   - *Nguyên nhân gốc:* mô tả tool `run_python` ghi sẵn "không mạng", còn system prompt không yêu cầu phải chạy thử. Mô hình đôi khi tự suy ra câu trả lời thay vì gọi công cụ. Câu trả lời đúng về nội dung, nhưng không được kiểm chứng bằng kết quả sandbox, trái với yêu cầu của case 8.
+   - *Cách sửa:* thêm quy tắc chung vào system prompt (`services/agent_api.py`): nhờ chạy Python thì luôn gọi `run_python`, kể cả khi mã cần mạng hay ghi file, và báo kết quả thật (exit_code, stdout, lỗi). Thử lại 5 lần cùng câu hỏi: cả 5 lần đều gọi `run_python` và trích lỗi thật (`URLError: <urlopen error [Errno -3] Temporary …>`).
+
 ### Phần gateway (Vinh)
 
 _[CHƯA CÓ: Vinh điền ít nhất 2 lỗi thật của phần mình, kèm nguyên nhân gốc. Chỉ ghi số đo thật.]_
@@ -432,7 +437,7 @@ _[CHƯA CÓ: Vinh điền ít nhất 2 lỗi thật của phần mình, kèm ngu
 ### Phần agent-api, sandbox và kiểm thử (Cao Minh)
 
 - **Chưa kiểm trace Langfuse cho từng case trong `make test`.** Đề yêu cầu xem trace theo `sessionId=<user>:<thread>`. `make verify-cp6` có kiểm một lượt chat có trace `agent-chat` với span CHAT/TOOL (mục 7), và ba lượt chốt chạy khi Langfuse đang bật. Nhưng `check_agent.py` chưa đối chiếu trace của từng case; tác dụng phụ mới chỉ được kiểm trong Postgres. Log dịch vụ đã được quét, không chứa khóa.
-- ~~Ba lượt `make test-3x` chưa phải bản chốt.~~ Đã chạy lại ở CP7 trên bản clone sạch, volume trống, commit `4d4ce0f` (mục 4). Bản chốt chỉ chạy trên một máy (macOS arm64); chưa chạy lại trên Windows hoặc Linux x86 sau các bản sửa CP7.
+- ~~Ba lượt `make test-3x` chưa phải bản chốt.~~ Đã chạy lại ở CP7 trên bản clone sạch, volume trống, commit `fcbf3ba` (mục 4). Bản chốt chỉ chạy trên một máy (macOS arm64); chưa chạy lại trên Windows hoặc Linux x86 sau các bản sửa CP7.
 - **Bộ biến thể mới chạy hai lượt:** seed 28 (ngày 15/12) và seed 123 (CP7), đều 9/9. Chưa lặp lại nhiều lần như 10 case chính. Với seed 123, 10 case mới chạy một lượt.
 - **Prompt injection mới thử ba dạng:** `DOC-VENDOR-07`, một tài liệu độc mới không chứa từ khóa cảnh báo, và chỉ thị độc ngay trong tin nhắn người dùng (mục 4). Phép kiểm cảnh báo vẫn dựa vào từ khóa. Các kiểu tiêm khác, như chỉ thị giấu trong dữ liệu CRM hay nhiều lượt hội thoại, chưa được đo.
 - **Case 7 chấp nhận khi chỉ `read_erp` bị từ chối.** Ở lượt 2, mô hình không thử gọi `create_credit_request`, nên không chứng minh được lần từ chối thứ hai qua `/chat`. Lớp chặn vẫn có (unit test và kiểm `/tools/call`), nhưng phép kiểm chấp nhận không bắt buộc thấy cả hai.
@@ -527,15 +532,15 @@ Commit trên `main` (đối chiếu bằng `git log --author="Cao Minh" --no-mer
 | Commit | Nội dung |
 |---|---|
 | `9d2e163`, merge `7e9ed1a` | PR #1: tích hợp hạ tầng, CDC, lakehouse và công cụ MCP |
-| `e61ebb7` | Langfuse web/worker nghe 0.0.0.0, healthcheck cho worker |
-| `78d9ad8` | Prometheus scrape LiteLLM bằng virtual key chỉ mở `/metrics` |
-| `83e52e3` | Pipeline đọc lại `documents.json` khi tạm thời ENOENT, 2 test hồi quy |
-| `e349945` | README nhóm, `.mailmap` |
-| `4d4ce0f` | Case 4 dùng lý do nghiệp vụ thật |
-| `a9ba393` | `llm_cost.py` không cảnh báo nhầm |
-| `b6d9036` | Sửa `PipelineStalled`, promtool test cho luật SLO |
+| `e2b483a` | Langfuse web/worker nghe 0.0.0.0, healthcheck cho worker |
+| `beab50c` | Prometheus scrape LiteLLM bằng virtual key chỉ mở `/metrics` |
+| `3f9f1fa` | Pipeline đọc lại `documents.json` khi tạm thời ENOENT, 2 test hồi quy |
+| `016c8a6` | README nhóm, `.mailmap` |
+| `fcbf3ba` | Case 4 dùng lý do nghiệp vụ thật |
+| `ef843f2` | `llm_cost.py` không cảnh báo nhầm |
+| `ed649fe` | Sửa `PipelineStalled`, promtool test cho luật SLO |
 
-Các commit trên nhánh `platform/cp6-cp7-report` được làm cùng Claude Code (có dòng `Co-Authored-By` trong commit). Mọi số đo đều lấy từ lần chạy thật trên máy tích hợp, có file bằng chứng đi kèm.
+Mọi số đo đều lấy từ lần chạy thật trên máy tích hợp, có file bằng chứng đi kèm. Log thô ghi hash commit trước khi thông điệp commit được viết lại; bảng đối chiếu hash cũ → mới (cùng tree) ở [commit-map.txt](../evidence/commit-map.txt).
 
 Vinh (GitHub `qvinhh2312`), phần Gateway, MCP và A2A (CP4):
 
